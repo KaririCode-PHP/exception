@@ -1,6 +1,6 @@
 # ADR-003: Quality gates through KaririCode Devkit, with the root configs
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-02 (KaririCode Devkit 1.3.1)
 - **Date:** 2026-11-27
 - **Component:** kariricode/exception 2.0.0
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
@@ -20,7 +20,7 @@ ADR-008.
 | Gate (§29.1) | Command | Pass criteria |
 |---|---|---|
 | Code style | `composer cs-check` | PER-CS 2.0, strict types, ordered imports |
-| Static analysis | `composer phpstan` | level max over src, tests and tools; cognitive complexity <= 15 per method |
+| Static analysis | `composer phpstan` | level max over src and tests; cognitive complexity <= 15 per method |
 | Type coverage | `composer psalm` | error level 1 over src, no baseline, no suppression |
 | Complexity | `composer complexity` | cyclomatic <= 10, nesting <= 3, parameters <= 4 (§13) |
 | Unit tests | `composer test-unit` | 100% green; strict coverage metadata |
@@ -32,10 +32,17 @@ ADR-008.
   Psalm 6.19.1, PHP-CS-Fixer 3.95.27, Infection 0.35.5 and
   tomasvotruba/cognitive-complexity 1.2.0.
 - `composer check` runs style, PHPStan, Psalm, complexity, the suites and
-  mutation; CI runs it on PHP 8.4 after installing kcode 1.2.1 by version
+  mutation; CI runs it on PHP 8.4 after installing kcode 1.3.1 by version
   and SHA-256, then `composer security` and `composer sbom`.
 - The lock file is committed; its only package is kariricode/contract.
 - Actions are pinned by commit SHA; pull requests get a dependency review.
+
+Amended 2026-12-02: the complexity check, the secret scan and the SBOM
+run from KaririCode Devkit 1.3.1 (`kcode complexity`, `kcode secret:scan`,
+`kcode sbom`), which ships them since 1.3.0. The copies in `tools/` are
+gone, `tools/complexity-baseline.json` lists the accepted breaches, CI
+pins kcode 1.3.1 by version and SHA-256, and the tool versions pinned in
+`devkit.php` do not change.
 
 ## Alternatives Considered
 

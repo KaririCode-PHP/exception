@@ -5,6 +5,12 @@ comes from a command, not from review alone (§29: "score is computed from
 automated checks"). Local evidence: 2026-11-27, PHP 8.4.28, toolchain as
 pinned in `devkit.php`. CI repeats the same commands on every push.
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change.
+
 ## 1. Automated gates (§29.1)
 
 | Gate | Command | Result |
