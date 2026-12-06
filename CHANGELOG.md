@@ -44,6 +44,10 @@ follows [Semantic Versioning](https://semver.org/).
   block of 100 codes, before its first coded release (3.1.0).
 - Registry: kariricode/tenancy keeps 9200–9299 under TN for its first
   coded release (4.2.0), TN_9200–TN_9242.
+- Registry: kariricode/nosql keeps 6200–6399 under NS for its first
+  release on this package (4.0.0), NS_6200–NS_6373; 6220–6259 and
+  6300–6349 stay with the Document and Search families, which are not
+  released yet.
 
 ## [2.0.2] — 2026-11-27
 

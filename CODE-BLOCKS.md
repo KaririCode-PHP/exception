@@ -66,7 +66,7 @@ imported; **reserved**: kept free on purpose.
 | 5100–5199 | DF | kariricode/dataflow | claimed | 6.0.0 (DF_5100–DF_5139) |
 | 5200–5399 | ORM | kariricode/orm | claimed | 4.8.1, after retiring 9000–9499; prefix proposed |
 | 6000–6199 | DB | kariricode/database | released | 4.4.0 (DB_6010–DB_6121) |
-| 6200–6399 | NS | kariricode/nosql | claimed | 4.0.0 |
+| 6200–6399 | NS | kariricode/nosql | claimed | 4.0.0 (NS_6200–NS_6373): connections 6200–6219, the Document family 6220–6259 (kept, not released), key-value commands and transactions 6260–6299, the Search family 6300–6349 (kept, not released), 6350–6369 unused (the tarball's serializers), configuration and the registry 6370–6399; on the family bases of this package; the 4.0.0 tarball used the same layout on its own `\RuntimeException` base |
 | 6400–6499 | SC | kariricode/service-client | claimed | 4.0.1 (SC_6401–SC_6491): service and transport lookup, connections and timeouts, transport errors and response size, the upstream status, response and payload encoding, the open circuit, closed channels, request headers, methods and paths, configuration; the 4.0.1 tarball used 6000–6099 (see Collisions), codes shift by +400 |
 | 7000–7099 | TM | kariricode/template | claimed | 4.0.0 (TM_7001–TM_7059) |
 | 7100–7199 | CB | kariricode/circuit-breaker | claimed | 4.0.0 |
