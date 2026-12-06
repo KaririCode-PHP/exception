@@ -6,8 +6,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.3] — 2026-12-06
+
+Registry and toolchain only; the code is the same as in 2.0.0.
+
 ### Changed
 
+- Toolchain: the complexity check, the secret scan and the SBOM run from
+  KaririCode Devkit 1.3.1 (`kcode complexity`, `kcode secret:scan`,
+  `kcode sbom`); the copies in `tools/` are removed, and `composer
+  security` also validates the manifest (ADR-003, amended 2026-12-02).
 - Registry: the block of sse 4.0.0 (SSE_1600–SSE_1630) is released.
 - Registry: the block of http 4.0.0 (HTTP_1700–HTTP_1766) is released; the
   list of free blocks no longer counts the blocks the protocol packages
@@ -131,5 +139,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.0.3]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.3
+[2.0.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.2
 [2.0.1]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.1
 [2.0.0]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.0
