@@ -42,6 +42,8 @@ follows [Semantic Versioning](https://semver.org/).
   free block of 100 codes, before its first coded release (3.2.0).
 - Registry: kariricode/mapper claims 3700–3799 under MAP, the lowest free
   block of 100 codes, before its first coded release (3.1.0).
+- Registry: kariricode/tenancy keeps 9200–9299 under TN for its first
+  coded release (4.2.0), TN_9200–TN_9242.
 
 ## [2.0.2] — 2026-11-27
 

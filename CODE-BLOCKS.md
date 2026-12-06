@@ -83,7 +83,7 @@ imported; **reserved**: kept free on purpose.
 | 8900–8999 | CLI | kariricode/cli | released | 4.1.0 (8900–8942, contract families; ADR-009); moved from 8600–8699 by +300 before release |
 | 9000–9099 | CN | kariricode/console | released | 4.6.0 (9001–9007, contract families; ADR-003 and ADR-014); prefix proposed |
 | 9100–9199 | I18N | kariricode/i18n | claimed | 4.0.1 (9100–9135) |
-| 9200–9299 | TN | kariricode/tenancy | claimed | 4.1.0 (TN_9200–TN_9230) |
+| 9200–9299 | TN | kariricode/tenancy | claimed | 4.2.0 (TN_9200–TN_9242): identification 9200–9209, the registry and its hooks 9210–9219, scopes and isolation data 9220–9229, the loader 9230–9239 (9230 unused), configuration 9240–9249; on the family bases of this package; the 4.0.1 and 4.1.0 tarballs threw uncoded exceptions |
 | 9300–9399 | FW | kariricode/framework | proposed | from 9000–9099, codes shift by +300 |
 | 9400–9499 | RT | kariricode/runtime | claimed | 4.0.5 (RT_9400–RT_9430), on the family bases of this package; moved from 9100–9199 by +300 before release (runtime ADR-008) |
 | 9500–9999 | PS | kariricode/parser | claimed | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
