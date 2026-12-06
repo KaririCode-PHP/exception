@@ -40,6 +40,8 @@ follows [Semantic Versioning](https://semver.org/).
   free block of 100 codes, before its first coded release (2.0.0).
 - Registry: kariricode/normalizer claims 3600–3699 under NRM, the lowest
   free block of 100 codes, before its first coded release (3.2.0).
+- Registry: kariricode/mapper claims 3700–3799 under MAP, the lowest free
+  block of 100 codes, before its first coded release (3.1.0).
 
 ## [2.0.2] — 2026-11-27
 
