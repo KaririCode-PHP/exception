@@ -48,6 +48,9 @@ follows [Semantic Versioning](https://semver.org/).
   release on this package (4.0.0), NS_6200–NS_6373; 6220–6259 and
   6300–6349 stay with the Document and Search families, which are not
   released yet.
+- Registry: kariricode/framework claims 9300–9399 under FW, proposed
+  since the 9000–9099 of its 4.0.1 tarball collided with console, for its
+  first release (4.1.0), FW_9300–FW_9322.
 
 ## [2.0.2] — 2026-11-27
 
