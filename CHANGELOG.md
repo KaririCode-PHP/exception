@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Registry: the ORM 5200–5399 row lists the codes of orm 5.0.0
+  (ORM_5201–ORM_5361), thrown on the family bases of this package; the
+  prefix ORM is no longer proposed.
+
 ## [2.0.3] — 2026-12-06
 
 Registry and toolchain only; the code is the same as in 2.0.0.
