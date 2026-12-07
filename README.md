@@ -1,16 +1,33 @@
-# KaririCode\Exception
+# KaririCode Exception
+
+[![CI](https://github.com/KaririCode-PHP/exception/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/exception/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/exception)](https://packagist.org/packages/kariricode/exception)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+Base classes for the exception families of kariricode/contract, with registered error codes and log-safe messages.
 
 **Optional base classes for the exception families of kariricode/contract: one abstract base per family, error codes as enums inside registered blocks, and messages that are safe to log.**
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
-[![PHP Version](https://img.shields.io/badge/php-%3E%3D8.4-blue)](https://www.php.net/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-orange)](docs/spec/SPEC-001-exception.md)
-[![MSI](https://img.shields.io/badge/MSI-100%25-brightgreen)](docs/quality/QD-V433-COMPLIANCE.md)
+[Português](README.pt-br.md)
 
-Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
+## Contents
 
-## Why
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Safe messages](#safe-messages)
+- [A component-wide catch type](#a-component-wide-catch-type)
+- [Upgrading](#upgrading)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Overview
 
 KaririCode Spec V4.3.3 §8.4 asks every component to throw its own exceptions, each implementing one of the six families of `kariricode/contract`, with a numeric code from a block the component owns. Components did that by hand, each differently: which SPL class to extend, how to tag the message with the code, how to keep a rejected value out of it, how to check that codes stay inside the block. And nobody kept the blocks apart: seven pairs of components claimed the same codes.
 
@@ -25,6 +42,11 @@ This package does the repeated part once:
 
 It depends on PHP 8.4 and `kariricode/contract` only, so any component can use it without creating a cycle. Using it is optional: implementing the contract families on your own classes stays conformant.
 
+## Requirements
+
+- PHP ^8.4
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
+
 ## Installation
 
 ```bash
@@ -33,7 +55,7 @@ composer require kariricode/exception
 
 ## Usage
 
-### 1. Declare your codes
+### Declare your codes
 
 Claim a block in [`CODE-BLOCKS.md`](CODE-BLOCKS.md), then list the codes in one enum:
 
@@ -61,7 +83,7 @@ enum InvoiceCode: int implements ErrorCode
 
 The examples use 7200–7299, the block the registry reserves for documentation.
 
-### 2. One final class per failure
+### One final class per failure
 
 Extend the base of the right family and build the exception with named constructors. The text states the rule that was broken; it never repeats the rejected value (errata E-047).
 
@@ -104,7 +126,7 @@ $e->errorCode;     // InvoiceCode::LedgerUnreachable
 $e->getPrevious(); // $driverError
 ```
 
-### 3. Catch by family at the edge
+### Catch by family at the edge
 
 The edge maps families, not components:
 
@@ -135,7 +157,7 @@ try {
 
 The message goes to the logs with a correlation ID; users get a generic text (Spec V4.3.3 §23.6).
 
-### 4. Check the table in your conformance suite
+### Check the table in your conformance suite
 
 ```php
 use KaririCode\Exception\ErrorCodeTable;
@@ -199,13 +221,9 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
 }
 ```
 
-## Upgrading from 1.x
+## Upgrading
 
 2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
-
-## Documentation
-
-[docs/README.md](docs/README.md) indexes the specification, the three ADRs and the quality record. [CODE-BLOCKS.md](CODE-BLOCKS.md) is the ecosystem's registry of error-code blocks.
 
 ## Development
 
@@ -229,6 +247,25 @@ composer security      # audit of the runtime and the toolchain, secret scan
 composer sbom          # CycloneDX 1.5 SBOM
 ```
 
+## Documentation
+
+[docs/README.md](docs/README.md) indexes the specification, the three ADRs and the quality record. [CODE-BLOCKS.md](CODE-BLOCKS.md) is the ecosystem's registry of error-code blocks.
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
+
+## Contributing
+
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/exception/issues); pull
+requests must pass `composer check`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-[MIT](LICENSE) © Walmir Silva
+[MIT](LICENSE) © KaririCode Framework
