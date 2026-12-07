@@ -11,6 +11,10 @@ follows [Semantic Versioning](https://semver.org/).
 - Registry: the block of orm 5.0.0 (ORM_5201–ORM_5361) is released; its
   codes are thrown on the family bases of this package, and the prefix ORM
   is no longer proposed.
+- Registry: the blocks of authenticator 5.0.0 (AU 8400–8499 and
+  8800–8899), runtime 4.0.5 (RT_9400–RT_9430) and normalizer 3.2.0
+  (NRM_3601–NRM_3640) are released; router 4.2.0 is tagged with
+  RO_5007–RO_5008.
 
 ## [2.0.3] — 2026-12-06
 
