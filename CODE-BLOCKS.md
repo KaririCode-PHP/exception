@@ -75,11 +75,11 @@ imported; **reserved**: kept free on purpose.
 | 8100–8199 | ED | kariricode/event-dispatcher | claimed | 4.1.0; prefix proposed |
 | 8200–8249 | OB | kariricode/observability | claimed | 4.0; prefix proposed |
 | 8300–8399 | RL | kariricode/rate-limiter | claimed | 4.0.0; contract ADR-004 |
-| 8400–8499 | AU | kariricode/authenticator | claimed | 4.2.0 verification layer (8400–8426); prefix proposed |
+| 8400–8499 | AU | kariricode/authenticator | claimed | 5.0.0 verification layer (8400–8407, 8410–8426); 4.2.0 was never tagged; prefix proposed |
 | 8500–8599 | PP | kariricode/processor-pipeline | released | 3.0.0 (8501–8530), enforced by its conformance suite; prefix proposed |
 | 8600–8699 | CA | kariricode/cache | released | 4.1.0 (8600–8653); prefix proposed |
 | 8700–8799 | CD | kariricode/class-discovery | released | 2.0.0 (8701–8740); prefix proposed |
-| 8800–8899 | AU | kariricode/authenticator | proposed | login layer, from 8500–8599, codes shift by +300 |
+| 8800–8899 | AU | kariricode/authenticator | claimed | 5.0.0 login layer (8800–8803, 8805, 8810–8811, 8834, 8860, 8864, 8870, 8880–8883, 8890–8892; ADR-012); moved from 8500–8599, codes shift by +300 (4.1 codes by +1790) |
 | 8900–8999 | CLI | kariricode/cli | released | 4.1.0 (8900–8942, contract families; ADR-009); moved from 8600–8699 by +300 before release |
 | 9000–9099 | CN | kariricode/console | released | 4.6.0 (9001–9007, contract families; ADR-003 and ADR-014); prefix proposed |
 | 9100–9199 | I18N | kariricode/i18n | claimed | 4.0.1 (9100–9135) |
