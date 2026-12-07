@@ -49,31 +49,31 @@ imported; **reserved**: kept free on purpose.
 | 1900–1999 | GRPC | kariricode/grpc | released | 4.0.0 (GRPC_1900–GRPC_1950): calls ended with a status, values from a client or the transport, length-prefixed messages, configuration, the router normalizer |
 | 2000–2499 | EL | kariricode/eventloop | released | 4.2.0 (EL_2000–EL_2450): the loop and fiber suspensions, callback ids, timers, streams, signals, cancellation |
 | 2500–2599 | PI | kariricode/property-inspector | released | 3.0.0 (2503–2523); 2.1.0 used 2501–2506 |
-| 2600–2699 | GQL | kariricode/graphql | claimed | 4.0.0 (GQL_2601–GQL_2690): the type system 2600–2629, the operation model 2630–2639, coercion 2640–2649, execution 2650–2659, the router normalizer 2680–2689, settings 2690–2699; the 4.0 tarball threw uncoded exceptions |
-| 2700–2799 | ENV | kariricode/dotenv | claimed | 4.5.0 (ENV_2700–ENV_2761): .env syntax, loading, configuration and keys, validation, conversion, encryption, the cache; earlier releases threw uncoded exceptions |
-| 2800–2899 | CFG | kariricode/configurator | claimed | 4.2.0 (CFG_2800–CFG_2860): access to a built configuration, files, parsing, interpolation and casts, encryption, schema validation, merging; 1.0.0 threw uncoded exceptions, and the unreleased 4.2 tarball used 1000–1399 (see Collisions) |
-| 2900–2999 | LOG | kariricode/logging | claimed | 4.0.0 (LOG_2901–LOG_2990): log levels, channels, logger definitions, trace context, entries a handler did not deliver, settings; 1.x threw uncoded exceptions and the 4.0 tarball no codes |
-| 3000–3049 | AS | kariricode/async | claimed | 4.2.0; prefix proposed |
-| 3100–3169 | DI | kariricode/dependency-injection | claimed | 4.0.0; prefix proposed |
-| 3200–3299 | VAL | kariricode/validator | claimed | 3.0.0 (VAL_3201–VAL_3240): rule definitions and the registry 3200–3219, settings and container bindings 3220–3229, the outcome of a validation 3230–3239, the integrations 3240–3249; earlier releases threw uncoded exceptions |
-| 3300–3399 | SAN | kariricode/sanitizer | claimed | 2.0.0 (SAN_3301–SAN_3340): rule definitions and the registry 3300–3319, container bindings 3320–3329, the integrations 3340–3349; earlier releases threw uncoded exceptions |
-| 3400–3499 | TRF | kariricode/transformer | claimed | 3.0.0 (TRF_3401–TRF_3440): rule definitions and the registry 3400–3419, container bindings 3420–3429, the integrations 3440–3449; earlier releases threw uncoded exceptions |
-| 3500–3599 | SER | kariricode/serializer | claimed | 2.0.0 (SER_3501–SER_3560): the registry, parameters and attributes 3500–3519, data and payloads 3520–3539, container bindings 3540–3549, the integrations 3560–3569; earlier releases threw uncoded exceptions |
+| 2600–2699 | GQL | kariricode/graphql | released | 4.0.0 (GQL_2601–GQL_2690): the type system 2600–2629, the operation model 2630–2639, coercion 2640–2649, execution 2650–2659, the router normalizer 2680–2689, settings 2690–2699; the 4.0 tarball threw uncoded exceptions |
+| 2700–2799 | ENV | kariricode/dotenv | released | 4.5.0 (ENV_2700–ENV_2761): .env syntax, loading, configuration and keys, validation, conversion, encryption, the cache; earlier releases threw uncoded exceptions |
+| 2800–2899 | CFG | kariricode/configurator | released | 4.2.0 (CFG_2800–CFG_2860): access to a built configuration, files, parsing, interpolation and casts, encryption, schema validation, merging; 1.0.0 threw uncoded exceptions, and the unreleased 4.2 tarball used 1000–1399 (see Collisions) |
+| 2900–2999 | LOG | kariricode/logging | released | 4.0.0 (LOG_2901–LOG_2990): log levels, channels, logger definitions, trace context, entries a handler did not deliver, settings; 1.x threw uncoded exceptions and the 4.0 tarball no codes |
+| 3000–3049 | AS | kariricode/async | released | 4.2.0 (AS_3002–AS_3040) |
+| 3100–3169 | DI | kariricode/dependency-injection | released | 4.0.0 (DI_3100–DI_3162) |
+| 3200–3299 | VAL | kariricode/validator | released | 3.0.0 (VAL_3201–VAL_3240): rule definitions and the registry 3200–3219, settings and container bindings 3220–3229, the outcome of a validation 3230–3239, the integrations 3240–3249; earlier releases threw uncoded exceptions |
+| 3300–3399 | SAN | kariricode/sanitizer | released | 2.0.0 (SAN_3301–SAN_3340): rule definitions and the registry 3300–3319, container bindings 3320–3329, the integrations 3340–3349; earlier releases threw uncoded exceptions |
+| 3400–3499 | TRF | kariricode/transformer | released | 3.0.0 (TRF_3401–TRF_3440): rule definitions and the registry 3400–3419, container bindings 3420–3429, the integrations 3440–3449; earlier releases threw uncoded exceptions |
+| 3500–3599 | SER | kariricode/serializer | released | 2.0.0 (SER_3501–SER_3560): the registry, parameters and attributes 3500–3519, data and payloads 3520–3539, container bindings 3540–3549, the integrations 3560–3569; earlier releases threw uncoded exceptions |
 | 3600–3699 | NRM | kariricode/normalizer | released | 3.2.0 (NRM_3601–NRM_3640): rules, definitions and attribute arguments 3600–3619, container bindings 3620–3629, properties and attributes 3630–3639, the integrations 3640–3649; earlier code on main threw uncoded exceptions |
-| 3700–3799 | MAP | kariricode/mapper | claimed | 3.1.0 (MAP_3701–MAP_3740): rule definitions, field maps and the registry 3700–3719, container bindings 3720–3729, properties and #[Map] declarations 3730–3739, the integrations 3740–3749; the 3.1 tarball threw uncoded exceptions |
+| 3700–3799 | MAP | kariricode/mapper | released | 3.1.0 (MAP_3701–MAP_3740): rule definitions, field maps and the registry 3700–3719, container bindings 3720–3729, properties and #[Map] declarations 3730–3739, the integrations 3740–3749; the 3.1 tarball threw uncoded exceptions |
 | 4000–4099 | QU | kariricode/queue | claimed | 4.0.0; prefix proposed |
 | 5000–5099 | RO | kariricode/router | released | 4.1.0 (RO_5000–RO_5052), on the family bases of this package; 4.2.0 adds RO_5007–RO_5008 (constraints, router ADR-004 and ADR-005); moved from 5100–5159, codes shift by −100 (router ADR-007) |
-| 5100–5199 | DF | kariricode/dataflow | claimed | 6.0.0 (DF_5100–DF_5139) |
+| 5100–5199 | DF | kariricode/dataflow | released | 6.0.0 (DF_5100–DF_5139) |
 | 5200–5399 | ORM | kariricode/orm | released | 5.0.0 (ORM_5201–ORM_5361): mapping 5201–5210 and 5341–5351, hydration 5211–5215, statements and query definitions 5221–5229 and 5331, cursors 5230, transactions and locks 5231–5236, entities not found 5241–5242, soft delete 5251–5253, read-only entities 5261, tenancy 5271–5272, connections 5281, migrations 5291–5297, specifications 5301–5302, repositories 5311–5312, flush listeners 5321, service bindings 5361; on the family bases of this package; 9000–9499, used up to 4.8.0, retired in 4.8.1 |
 | 6000–6199 | DB | kariricode/database | released | 4.4.0 (DB_6010–DB_6121) |
-| 6200–6399 | NS | kariricode/nosql | claimed | 4.0.0 (NS_6200–NS_6373): connections 6200–6219, the Document family 6220–6259 (kept, not released), key-value commands and transactions 6260–6299, the Search family 6300–6349 (kept, not released), 6350–6369 unused (the tarball's serializers), configuration and the registry 6370–6399; on the family bases of this package; the 4.0.0 tarball used the same layout on its own `\RuntimeException` base |
-| 6400–6499 | SC | kariricode/service-client | claimed | 4.0.1 (SC_6401–SC_6491): service and transport lookup, connections and timeouts, transport errors and response size, the upstream status, response and payload encoding, the open circuit, closed channels, request headers, methods and paths, configuration; the 4.0.1 tarball used 6000–6099 (see Collisions), codes shift by +400 |
-| 7000–7099 | TM | kariricode/template | claimed | 4.0.0 (TM_7001–TM_7059) |
-| 7100–7199 | CB | kariricode/circuit-breaker | claimed | 4.0.0 |
+| 6200–6399 | NS | kariricode/nosql | released | 4.0.0 (NS_6200–NS_6373): connections 6200–6219, the Document family 6220–6259 (kept, not released), key-value commands and transactions 6260–6299, the Search family 6300–6349 (kept, not released), 6350–6369 unused (the tarball's serializers), configuration and the registry 6370–6399; on the family bases of this package; the 4.0.0 tarball used the same layout on its own `\RuntimeException` base |
+| 6400–6499 | SC | kariricode/service-client | released | 4.0.1 (SC_6401–SC_6491): service and transport lookup, connections and timeouts, transport errors and response size, the upstream status, response and payload encoding, the open circuit, closed channels, request headers, methods and paths, configuration; the 4.0.1 tarball used 6000–6099 (see Collisions), codes shift by +400 |
+| 7000–7099 | TM | kariricode/template | released | 4.0.0 (TM_7001–TM_7059) |
+| 7100–7199 | CB | kariricode/circuit-breaker | released | 4.0.0 (CB_7100–CB_7131) |
 | 7200–7299 | — | examples, fixtures and documentation | reserved | never thrown by a released package; this package's tests use it |
-| 7300–7499 | AZ | kariricode/authorization | claimed | 4.0 |
-| 8100–8199 | ED | kariricode/event-dispatcher | claimed | 4.1.0; prefix proposed |
-| 8200–8249 | OB | kariricode/observability | claimed | 4.0; prefix proposed |
+| 7300–7499 | AZ | kariricode/authorization | released | 4.0.0 (AZ_7310–AZ_7360) |
+| 8100–8199 | ED | kariricode/event-dispatcher | released | 4.1.0 (ED_8110–ED_8154) |
+| 8200–8249 | OB | kariricode/observability | released | 4.0.0 (OB_8200–OB_8242) |
 | 8300–8399 | RL | kariricode/rate-limiter | claimed | 4.0.0; contract ADR-004 |
 | 8400–8499 | AU | kariricode/authenticator | released | 5.0.0 verification layer (8400–8407, 8410–8426); 4.2.0 was never tagged; prefix proposed |
 | 8500–8599 | PP | kariricode/processor-pipeline | released | 3.0.0 (8501–8530), enforced by its conformance suite; prefix proposed |
@@ -82,11 +82,11 @@ imported; **reserved**: kept free on purpose.
 | 8800–8899 | AU | kariricode/authenticator | released | 5.0.0 login layer (8800–8803, 8805, 8810–8811, 8834, 8860, 8864, 8870, 8880–8883, 8890–8892; ADR-012); moved from 8500–8599, codes shift by +300 (4.1 codes by +1790) |
 | 8900–8999 | CLI | kariricode/cli | released | 4.1.0 (8900–8942, contract families; ADR-009); moved from 8600–8699 by +300 before release |
 | 9000–9099 | CN | kariricode/console | released | 4.6.0 (9001–9007, contract families; ADR-003 and ADR-014); prefix proposed |
-| 9100–9199 | I18N | kariricode/i18n | claimed | 4.0.1 (9100–9135) |
-| 9200–9299 | TN | kariricode/tenancy | claimed | 4.2.0 (TN_9200–TN_9242): identification 9200–9209, the registry and its hooks 9210–9219, scopes and isolation data 9220–9229, the loader 9230–9239 (9230 unused), configuration 9240–9249; on the family bases of this package; the 4.0.1 and 4.1.0 tarballs threw uncoded exceptions |
-| 9300–9399 | FW | kariricode/framework | claimed | 4.1.0 (FW_9300–FW_9322): the application's configuration 9300–9309, the boot 9310–9319, the HTTP kernel 9320–9329, 9330–9399 unused; on the family bases of this package; the 4.0.1 tarball's string codes FW-9000–FW-9042 in 9000–9099, console's block, are not carried over |
+| 9100–9199 | I18N | kariricode/i18n | released | 4.0.1 (9100–9135) |
+| 9200–9299 | TN | kariricode/tenancy | released | 4.2.0 (TN_9200–TN_9242): identification 9200–9209, the registry and its hooks 9210–9219, scopes and isolation data 9220–9229, the loader 9230–9239 (9230 unused), configuration 9240–9249; on the family bases of this package; the 4.0.1 and 4.1.0 tarballs threw uncoded exceptions |
+| 9300–9399 | FW | kariricode/framework | released | 4.1.0 (FW_9300–FW_9322): the application's configuration 9300–9309, the boot 9310–9319, the HTTP kernel 9320–9329, 9330–9399 unused; on the family bases of this package; the 4.0.1 tarball's string codes FW-9000–FW-9042 in 9000–9099, console's block, are not carried over |
 | 9400–9499 | RT | kariricode/runtime | released | 4.0.5 (RT_9400–RT_9430), on the family bases of this package; moved from 9100–9199 by +300 before release (runtime ADR-008) |
-| 9500–9999 | PS | kariricode/parser | claimed | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
+| 9500–9999 | PS | kariricode/parser | released | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
 
 Free blocks of 100 or more codes: 3800–3999, 4100–4999, 5400–5999,
 6500–6999, 7500–8099.

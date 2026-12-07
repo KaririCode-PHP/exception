@@ -4,7 +4,9 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.4] — 2026-12-07
+
+Registry and documentation only; the code is the same as in 2.0.0.
 
 ### Changed
 
@@ -15,6 +17,18 @@ follows [Semantic Versioning](https://semver.org/).
   8800–8899), runtime 4.0.5 (RT_9400–RT_9430) and normalizer 3.2.0
   (NRM_3601–NRM_3640) are released; router 4.2.0 is tagged with
   RO_5007–RO_5008.
+- Registry: the blocks of the 23 packages tagged on 2026-12-07 are
+  released: graphql 4.0.0 (GQL), dotenv 4.5.0 (ENV), configurator 4.2.0
+  (CFG), logging 4.0.0 (LOG), async 4.2.0 (AS), dependency-injection 4.0.0
+  (DI), validator 3.0.0 (VAL), sanitizer 2.0.0 (SAN), transformer 3.0.0
+  (TRF), serializer 2.0.0 (SER), mapper 3.1.0 (MAP), dataflow 6.0.0 (DF),
+  nosql 4.0.0 (NS), service-client 4.0.1 (SC), template 4.0.0 (TM),
+  circuit-breaker 4.0.0 (CB), authorization 4.0.0 (AZ), event-dispatcher
+  4.1.0 (ED), observability 4.0.0 (OB), i18n 4.0.1 (I18N), tenancy 4.2.0
+  (TN), framework 4.1.0 (FW) and parser 4.14.0 (PS). The rows of AS, DI,
+  ED, OB, CB and AZ list the codes they throw, and the prefixes AS, DI, ED
+  and OB are no longer proposed. QU (queue) and RL (rate-limiter) stay
+  claimed until their tags.
 
 ## [2.0.3] — 2026-12-06
 
@@ -149,6 +163,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.0.4]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.4
 [2.0.3]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.3
 [2.0.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.2
 [2.0.1]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.1
