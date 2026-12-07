@@ -8,9 +8,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Registry: the ORM 5200–5399 row lists the codes of orm 5.0.0
-  (ORM_5201–ORM_5361), thrown on the family bases of this package; the
-  prefix ORM is no longer proposed.
+- Registry: the block of orm 5.0.0 (ORM_5201–ORM_5361) is released; its
+  codes are thrown on the family bases of this package, and the prefix ORM
+  is no longer proposed.
 
 ## [2.0.3] — 2026-12-06
 
