@@ -34,14 +34,35 @@ use Throwable;
  *
  * Example:
  *
- *     abstract class InvoiceException extends \RuntimeException implements ExceptionInterface
- *     {
- *         use CarriesErrorCode;
+ * ```php
+ * use KaririCode\Contract\Exception\ExceptionInterface;
+ * use KaririCode\Exception\CarriesErrorCode;
+ * use KaririCode\Exception\ErrorCode;
+ *
+ * abstract class InvoiceFailure extends \RuntimeException implements ExceptionInterface
+ * {
+ *     use CarriesErrorCode {
+ *         CarriesErrorCode::__construct as private carry;
  *     }
+ *
+ *     public function __construct(ErrorCode $errorCode, string $message, ?\Throwable $previous = null)
+ *     {
+ *         $this->carry($errorCode, $message, $previous);
+ *     }
+ * }
+ *
+ * final class LedgerTimeoutException extends InvoiceFailure {}
+ *
+ * $e = new LedgerTimeoutException(InvoiceCode::LedgerUnreachable, "The ledger timed out.\n[ERROR] forged");
+ *
+ * assert($e->getCode() === 7250);
+ * assert($e->getMessage() === '[IV_7250] The ledger timed out.\n[ERROR] forged');
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §8.4, §23.6 and errata E-047; ADR-001;
  * CWE-117, Improper Output Neutralization for Logs.
  *
+ * @api
  * @see https://cwe.mitre.org/data/definitions/117.html
  */
 trait CarriesErrorCode

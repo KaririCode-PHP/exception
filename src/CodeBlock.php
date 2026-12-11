@@ -19,11 +19,21 @@ namespace KaririCode\Exception;
  *
  * Side effects: none.
  *
- * Example: `(new CodeBlock(8300, 8399))->contains(8310)` is true, and so is
- * `->overlaps(new CodeBlock(8350, 8449))`.
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Exception\CodeBlock;
+ *
+ * $block = new CodeBlock(8300, 8399);
+ *
+ * assert($block->contains(8310));
+ * assert($block->overlaps(new CodeBlock(8350, 8449)));
+ * assert(!$block->overlaps(new CodeBlock(8400, 8499)));
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §6 (value objects) and §8.4; ADR-002.
  *
+ * @api
  * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/CODE-BLOCKS.md
  */
 final readonly class CodeBlock

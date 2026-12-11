@@ -16,11 +16,19 @@ namespace KaririCode\Exception;
  *
  * Side effects: none.
  *
- * Example: `ExceptionCode::CodeOutsideBlock->value` is 1504, and the message
- * of the exception that carries it opens with `[EX_1504]`.
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Exception\ExceptionCode;
+ *
+ * assert(ExceptionCode::CodeOutsideBlock->value === 1504);
+ * assert(ExceptionCode::prefix() === 'EX');
+ * assert(ExceptionCode::block()->contains(1599));
+ * ```
  *
  * References: ADR-002; docs/CODE-BLOCKS.md.
  *
+ * @api
  * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/CODE-BLOCKS.md
  */
 enum ExceptionCode: int implements ErrorCode

@@ -25,13 +25,23 @@ use Throwable;
  *
  * Example:
  *
- *     final class LedgerUnavailableException extends RuntimeException
+ * ```php
+ * use KaririCode\Contract\Exception\Runtime;
+ * use KaririCode\Exception\RuntimeException;
+ *
+ * final class LedgerUnavailableException extends RuntimeException
+ * {
+ *     public static function unreachable(\Throwable $previous): self
  *     {
- *         public static function unreachable(\Throwable $previous): self
- *         {
- *             return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
- *         }
+ *         return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
  *     }
+ * }
+ *
+ * $e = LedgerUnavailableException::unreachable(new \RuntimeException('Connection refused.'));
+ *
+ * assert($e instanceof Runtime && $e instanceof \RuntimeException);
+ * assert($e->getMessage() === '[IV_7250] The ledger store is unreachable.');
+ * ```
  *
  * The HTTP edge answers 503 with Retry-After when the delay is known, 500
  * otherwise.
@@ -39,6 +49,7 @@ use Throwable;
  * References: KaririCode Spec V4.3.3 §8.4; kariricode/contract
  * Exception\Runtime; ADR-001; RFC 9110 §15.6.4.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4
  */
 abstract class RuntimeException extends \RuntimeException implements Runtime

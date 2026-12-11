@@ -16,11 +16,27 @@ namespace KaririCode\Exception;
  *
  * Side effects: none.
  *
- * Example: `new CodeBlock(8399, 8300)` throws it, code 1500, message
- * "[EX_1500] A code block runs from first to last inside 1000-9999, with first <= last."
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Exception\CodeBlock;
+ * use KaririCode\Exception\InvalidCodeBlockException;
+ *
+ * $caught = null;
+ *
+ * try {
+ *     new CodeBlock(8399, 8300);
+ * } catch (InvalidCodeBlockException $e) {
+ *     $caught = $e;
+ * }
+ *
+ * assert($caught?->getCode() === 1500);
+ * assert($caught->getMessage() === '[EX_1500] A code block runs from first to last inside 1000-9999, with first <= last.');
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §8.4; ADR-002.
  *
+ * @api
  * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/adr/ADR-002-code-block-registry.md
  */
 final class InvalidCodeBlockException extends ConfigurationException

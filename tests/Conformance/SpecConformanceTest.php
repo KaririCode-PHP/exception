@@ -26,9 +26,10 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * KaririCode Spec V4.3.3 conformance of src/ (§29.2): every rule runs over
+ * KaririCode Spec 4.5.0 conformance of src/ (§29.2): every rule runs over
  * every type and must find nothing. There is no list of tolerated
- * deviations: 2.0.0 starts clean.
+ * deviations: 2.0.0 started clean, and 2.0.5 adds the tier of every type
+ * (§32.3) and the runnable example of every @api type (§17.3).
  */
 #[CoversNothing]
 final class SpecConformanceTest extends TestCase
@@ -302,14 +303,59 @@ final class SpecConformanceTest extends TestCase
     #[Test]
     public function theRuntimeDependsOnPhpAndTheContractOnly(): void
     {
-        /** @var array{require: array<string, string>, extra: array{arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}} $composer */
+        /** @var array{require: array<string, string>} $composer */
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.11'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
-        self::assertSame('1.3', $composer['extra']['arfa']['version'] ?? null, '§29.3 G4: arfa.version');
-        self::assertSame(1, $composer['extra']['arfa']['level'] ?? null, 'G4: arfa.level');
-        self::assertSame('5.0', $composer['extra']['asvs']['version'] ?? null, 'G4: asvs.version');
-        self::assertContains($composer['extra']['asvs']['level'] ?? null, [1, 2, 3], 'G4: asvs.level');
+    }
+
+    #[Test]
+    public function theDeclarationsLiveUnderExtraKariricode(): void
+    {
+        /** @var array{extra: array<string, mixed>} $composer */
+        $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+        $extra = $composer['extra'];
+
+        self::assertArrayNotHasKey('arfa', $extra, 'errata E-044: nothing reads a declaration beside extra.kariricode');
+        self::assertArrayNotHasKey('asvs', $extra, 'errata E-044');
+        self::assertSame([
+            'spec' => '4.5.0',
+            'arfa' => ['version' => '1.3', 'level' => 1],
+            'asvs' => ['version' => '5.0', 'level' => 1],
+            'error-code-range' => 'EX 1500–1599',
+        ], $extra['kariricode'] ?? null, '§29.3 G4: the Spec, ARFA and ASVS declarations');
+    }
+
+    #[Test]
+    public function everyTypeCarriesExactlyOneTier(): void
+    {
+        $wrong = [];
+
+        foreach (self::types() as $type) {
+            preg_match_all('/@(api|experimental|internal)\b/', (string) $type->getDocComment(), $tiers);
+
+            if (count($tiers[1]) !== 1) {
+                $wrong[] = $type->getShortName() . ': ' . (implode(', ', $tiers[1]) ?: 'no tier');
+            }
+        }
+
+        self::assertSame([], $wrong, 'Spec 4.5.0 §32.3: @api, @experimental or @internal, exactly one');
+    }
+
+    #[Test]
+    public function everyApiTypeShowsARunnableExample(): void
+    {
+        $missing = [];
+
+        foreach (self::types() as $type) {
+            $docblock = (string) $type->getDocComment();
+
+            if (str_contains($docblock, '@api') && !str_contains($docblock, '```php')) {
+                $missing[] = $type->getShortName();
+            }
+        }
+
+        self::assertSame([], $missing, 'Spec 4.5.0 §17.3: the example of an @api type is a fenced php block, which kcode docs:examples:run runs');
     }
 
     #[Test]

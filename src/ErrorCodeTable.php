@@ -23,13 +23,22 @@ namespace KaririCode\Exception;
  *
  * Example:
  *
- *     $table = new ErrorCodeTable(InvoiceCode::class);
- *     self::assertSame('IV', $table->prefix);
- *     self::assertTrue($table->block->overlaps(new CodeBlock(7200, 7299)));
+ * ```php
+ * use KaririCode\Exception\CodeBlock;
+ * use KaririCode\Exception\ErrorCodeTable;
+ *
+ * $table = new ErrorCodeTable(InvoiceCode::class);
+ *
+ * assert($table->prefix === 'IV');
+ * assert($table->block->overlaps(new CodeBlock(7200, 7299)));
+ * ```
+ *
+ * In a PHPUnit conformance test the same construction runs inside a test method.
  *
  * References: KaririCode Spec V4.3.3 §8.4 and §19.1 (conformance layer);
  * ADR-001; ADR-002.
  *
+ * @api
  * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/adr/ADR-002-code-block-registry.md
  */
 final readonly class ErrorCodeTable

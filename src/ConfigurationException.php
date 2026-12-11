@@ -25,19 +25,30 @@ use Throwable;
  *
  * Example:
  *
- *     final class TaxRateException extends ConfigurationException
+ * ```php
+ * use KaririCode\Contract\Exception\Configuration;
+ * use KaririCode\Exception\ConfigurationException;
+ *
+ * final class TaxRateException extends ConfigurationException
+ * {
+ *     public static function unset(): self
  *     {
- *         public static function unset(): self
- *         {
- *             return new self(InvoiceCode::TaxRateUnset, 'Set invoice.tax_rate before issuing invoices.');
- *         }
+ *         return new self(InvoiceCode::TaxRateUnset, 'Set invoice.tax_rate before issuing invoices.');
  *     }
+ * }
+ *
+ * $e = TaxRateException::unset();
+ *
+ * assert($e instanceof Configuration && $e instanceof \InvalidArgumentException);
+ * assert($e->getMessage() === '[IV_7220] Set invoice.tax_rate before issuing invoices.');
+ * ```
  *
  * The HTTP edge answers 500 and keeps the detail in the logs.
  *
  * References: KaririCode Spec V4.3.3 §8.4 and §8.5; kariricode/contract
  * Exception\Configuration; ADR-001; RFC 9110 §15.6.1.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.1
  */
 abstract class ConfigurationException extends InvalidArgumentException implements Configuration

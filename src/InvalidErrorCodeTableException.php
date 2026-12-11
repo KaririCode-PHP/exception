@@ -19,12 +19,44 @@ namespace KaririCode\Exception;
  *
  * Side effects: none.
  *
- * Example: `new ErrorCodeTable(StrayCode::class)` throws codeOutsideBlock(),
- * code 1504, message "[EX_1504] Case App\StrayCode::Late lies outside the
- * block that App\StrayCode declares."
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Exception\CodeBlock;
+ * use KaririCode\Exception\ErrorCode;
+ * use KaririCode\Exception\ErrorCodeTable;
+ * use KaririCode\Exception\InvalidErrorCodeTableException;
+ *
+ * enum StrayCode: int implements ErrorCode
+ * {
+ *     case Late = 7300;
+ *
+ *     public static function prefix(): string
+ *     {
+ *         return 'ST';
+ *     }
+ *
+ *     public static function block(): CodeBlock
+ *     {
+ *         return new CodeBlock(7200, 7299);
+ *     }
+ * }
+ *
+ * $caught = null;
+ *
+ * try {
+ *     new ErrorCodeTable(StrayCode::class);
+ * } catch (InvalidErrorCodeTableException $e) {
+ *     $caught = $e;
+ * }
+ *
+ * assert($caught?->getCode() === 1504);
+ * assert($caught->getMessage() === '[EX_1504] Case StrayCode::Late lies outside the block that StrayCode declares.');
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §8.4; ADR-002.
  *
+ * @api
  * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/adr/ADR-002-code-block-registry.md
  */
 final class InvalidErrorCodeTableException extends ConfigurationException

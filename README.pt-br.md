@@ -4,6 +4,8 @@
 [![Packagist](https://img.shields.io/packagist/v/kariricode/exception)](https://packagist.org/packages/kariricode/exception)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformidade)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
 
 Classes-base para as famílias de exceção do kariricode/contract, com códigos registrados e mensagens seguras para log.
 
@@ -17,6 +19,10 @@ Classes-base para as famílias de exceção do kariricode/contract, com códigos
 - [Uso](#uso)
 - [Mensagens seguras](#mensagens-seguras)
 - [Um tipo de captura para o componente inteiro](#um-tipo-de-captura-para-o-componente-inteiro)
+- [Limites](#limites)
+- [Erros](#erros)
+- [Conformidade](#conformidade)
+- [Compatibilidade](#compatibilidade)
 - [Atualização](#atualização)
 - [Desenvolvimento](#desenvolvimento)
 - [Documentação](#documentação)
@@ -115,13 +121,16 @@ final class LedgerUnavailableException extends RuntimeException
 }
 ```
 
+O que uma delas carrega:
+
 ```php
+$driverError = new \RuntimeException('Connection refused.');
 $e = LedgerUnavailableException::unreachable($driverError);
 
-$e->getMessage();  // "[IV_7250] The ledger store is unreachable."
-$e->getCode();     // 7250
-$e->errorCode;     // InvoiceCode::LedgerUnreachable
-$e->getPrevious(); // $driverError
+assert($e->getMessage() === '[IV_7250] The ledger store is unreachable.');
+assert($e->getCode() === 7250);
+assert($e->errorCode === InvoiceCode::LedgerUnreachable);
+assert($e->getPrevious() === $driverError);
 ```
 
 ### Capture por família na borda
@@ -142,51 +151,68 @@ use KaririCode\Contract\Exception\NotFound;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Validation;
 
-try {
-    $handler->handle($request);
-} catch (Validation $e) {
-    return $problem(422, $e);
-} catch (NotFound $e) {
-    return $problem(404, $e);
-} catch (Runtime $e) {
-    return $problem(503, $e);
+/** @return array{status: int, detail: string} */
+function respond(callable $handle): array
+{
+    try {
+        return $handle();
+    } catch (Validation) {
+        return ['status' => 422, 'detail' => 'The request is invalid.'];
+    } catch (NotFound) {
+        return ['status' => 404, 'detail' => 'The resource does not exist.'];
+    } catch (Runtime) {
+        return ['status' => 503, 'detail' => 'Try again later.'];
+    }
 }
+
+$response = respond(static fn (): array => throw InvoiceNotFoundException::forNumber());
+
+assert($response['status'] === 404);
 ```
 
 A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.3.3 §23.6).
 
 ### Confira a tabela na sua suíte de conformidade
 
+Montar a tabela já é a conferência: ela lança EX_1500–EX_1504 na primeira regra quebrada.
+
 ```php
 use KaririCode\Exception\ErrorCodeTable;
 
-public function testTheCodeTableFollowsTheRegistry(): void
-{
-    $table = new ErrorCodeTable(InvoiceCode::class); // lança EX_1500–EX_1504 se uma regra falhar
+$table = new ErrorCodeTable(InvoiceCode::class);
 
-    self::assertSame('IV', $table->prefix);
-}
+assert($table->prefix === 'IV');
+assert($table->block->contains(7250));
 ```
 
-O `ErrorCodeTable` confere que o enum tem valores inteiros, que o prefixo é uma letra maiúscula seguida de uma a três letras maiúsculas ou dígitos e que todo caso cai dentro de `block()`. Se o seu bloco está livre é assunto do registro: o `CODE-BLOCKS.md` vem no pacote, num formato de tabela estável, caso seus testes queiram lê-lo.
+Num teste de conformidade do PHPUnit, a mesma construção vai dentro de um método de teste. O `ErrorCodeTable` confere que o enum tem valores inteiros, que o prefixo é uma letra maiúscula seguida de uma a três letras maiúsculas ou dígitos e que todo caso cai dentro de `block()`. Se o seu bloco está livre é assunto do registro: o `CODE-BLOCKS.md` vem no pacote, num formato de tabela estável, caso seus testes queiram lê-lo.
 
 ## Mensagens seguras
 
 Toda base de família monta a mensagem pelo `CarriesErrorCode`:
 
 - `[PREFIXO_código] texto`: dá para buscar com grep em todos os componentes.
-- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `\u202e`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
+- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `‮`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
 - UTF-8 inválido vira U+FFFD, então codificadores de log em JSON nunca falham por causa de uma mensagem.
 - `self::quote($name)` mostra um identificador como literal JSON de até 128 caracteres, para os nomes que ajudam o operador (um store, uma rota, um circuito):
 
 ```php
-public static function unknownStore(string $name): self
+use KaririCode\Exception\NotFoundException;
+
+final class StoreNotFoundException extends NotFoundException
 {
-    return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    public static function unknownStore(string $name): self
+    {
+        return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    }
 }
+
+$e = StoreNotFoundException::unknownStore("ledger\n[ERROR] forged");
+
+assert($e->getMessage() === '[IV_7210] No store is registered as "ledger\n[ERROR] forged".');
 ```
 
-O que nenhum código faz por você: manter segredos, dados pessoais e valores rejeitados fora do texto. Essa regra continua com quem escreve (E-047).
+A quebra de linha chega ao log como os dois caracteres `\n`, então a linha `[ERROR]` forjada nunca começa. O que nenhum código faz por você: manter segredos, dados pessoais e valores rejeitados fora do texto. Essa regra continua com quem escreve (E-047).
 
 ## Um tipo de captura para o componente inteiro
 
@@ -194,15 +220,25 @@ Use uma interface marcadora; uma classe abstrata do componente adicionaria um te
 
 ```php
 use KaririCode\Contract\Exception\ExceptionInterface;
+use KaririCode\Exception\ValidationException;
 
 interface InvoiceException extends ExceptionInterface {}
 
-final class NegativeAmountException extends ValidationException implements InvoiceException { /* … */ }
+final class NegativeAmountException extends ValidationException implements InvoiceException
+{
+    public static function belowZero(): self
+    {
+        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+}
+
+assert(NegativeAmountException::belowZero() instanceof InvoiceException);
 ```
 
 Um componente que precise manter a própria classe raiz abstrata (que estende uma exceção SPL) pode usar o trait nela em vez de uma base. Declare o construtor e chame o do trait por um alias, como as bases fazem, para o Psalm ver `$errorCode` preenchido:
 
 ```php
+use KaririCode\Contract\Exception\ExceptionInterface;
 use KaririCode\Exception\CarriesErrorCode;
 use KaririCode\Exception\ErrorCode;
 
@@ -217,7 +253,54 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
         $this->carry($errorCode, $message, $previous);
     }
 }
+
+final class LedgerTimeoutException extends InvoiceFailure
+{
+    public static function timedOut(): self
+    {
+        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+    }
+}
+
+assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledger store timed out.');
 ```
+
+## Limites
+
+- Não consegue manter segredos, dados pessoais ou valores rejeitados fora da mensagem: o texto é de quem escreve, e essa regra também (errata E-047, [SECURITY.md](SECURITY.md)).
+- Não confere se um bloco está livre. O `ErrorCodeTable` confere um enum contra o próprio `block()`; sobreposições entre componentes aparecem no teste do registro sobre o [`CODE-BLOCKS.md`](CODE-BLOCKS.md) ([ADR-002](docs/adr/ADR-002-code-block-registry.md)).
+- Não mapeia famílias para status HTTP nem escreve respostas. A tabela em [Capture por família na borda](#capture-por-família-na-borda) é a convenção que a borda aplica.
+- Uma exceção carrega um código, uma mensagem e uma exceção anterior, sem saco de contexto ([ADR-001](docs/adr/ADR-001-family-bases-over-the-contract.md)).
+- Os enums de código têm valores inteiros: o `ErrorCodeTable` recusa um enum de strings (EX_1503), e uma exceção montada com um deles informa código 0 ([SPEC-001](docs/spec/SPEC-001-exception.md) §2.1).
+- As mensagens não são traduzidas. São escritas para operadores; o que o usuário lê vem da borda.
+- Não depende do `psr/container`: um container que implementa a PSR-11 acrescenta `Psr\Container\ContainerExceptionInterface` à própria subclasse de `ContainerException`.
+
+## Erros
+
+As duas exceções estendem `ConfigurationException`: uma tabela de códigos quebrada é erro de configuração, encontrado pelo teste de conformidade do componente.
+
+| Código | Exceção | Lançada quando |
+|---|---|---|
+| EX_1500 | `InvalidCodeBlockException` | um `CodeBlock` recebe limites invertidos ou fora de 1000–9999 |
+| EX_1501 | `InvalidErrorCodeTableException` | a classe dada ao `ErrorCodeTable` não é um enum `ErrorCode` |
+| EX_1502 | `InvalidErrorCodeTableException` | o prefixo não tem o formato do registro |
+| EX_1503 | `InvalidErrorCodeTableException` | o enum não tem valores inteiros |
+| EX_1504 | `InvalidErrorCodeTableException` | um caso cai fora do bloco do próprio enum |
+
+## Conformidade
+
+| Padrão | Declarado no `composer.json` |
+|---|---|
+| KaririCode Specification | 4.5.0 |
+| ARFA | 1.3, nível 1 |
+| OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
+| Códigos de erro | EX 1500–1599 |
+
+Os gates e os resultados mais recentes: [QD-V450-COMPLIANCE](docs/quality/QD-V450-COMPLIANCE.md).
+
+## Compatibilidade
+
+Todo tipo público é `@api`: dentro da 2.x, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1504 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela.
 
 ## Atualização
 
@@ -227,10 +310,11 @@ A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`
 
 O pacote não mantém ferramentas de QA no `require-dev`. O [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) instala as ferramentas fixadas no `devkit.php` em `.kcode/` (ignorado pelo git) e roda as configs deste repositório (`'root_configs' => true`).
 
-Instale o `kcode` uma vez (PHP 8.4+):
+Instale o `kcode` uma vez (PHP 8.4+), conferindo o SHA-256 da release:
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.6.0/kcode.phar
+echo "2fde049d8798d5543fae4a3bea3b27b962d886578d68f8545a46049871d2d726  kcode.phar" | sha256sum -c -
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```
@@ -238,16 +322,20 @@ sudo mv kcode.phar /usr/local/bin/kcode
 Na raiz do repositório:
 
 ```bash
-composer install       # só o kariricode/contract
-kcode init             # instala o toolchain fixado em .kcode/
-composer check         # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
-composer security      # auditoria do runtime e do toolchain, busca de segredos
-composer sbom          # SBOM CycloneDX 1.5
+composer install            # só o kariricode/contract
+kcode init                  # instala o toolchain fixado em .kcode/
+composer check              # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
+kcode spec:check            # a configuração que a KaririCode Specification 4.5.0 pede
+kcode docs:examples:run     # todos os exemplos PHP dos READMEs, de docs/ e dos docblocks
+composer security           # auditoria do runtime e do toolchain, busca de segredos
+composer sbom               # SBOM CycloneDX 1.5
 ```
+
+Os exemplos rodam depois do [`tests/Documentation/prelude.php`](tests/Documentation/prelude.php), que carrega as classes de faturamento do README para os exemplos que as usam.
 
 ## Documentação
 
-O [docs/README.md](docs/README.md) indexa a especificação, as três ADRs e o registro de qualidade. O [CODE-BLOCKS.md](CODE-BLOCKS.md) é o registro de blocos de códigos de erro do ecossistema.
+O [docs/README.md](docs/README.md) indexa a especificação, as quatro ADRs e os registros de qualidade. O [CODE-BLOCKS.md](CODE-BLOCKS.md) é o registro de blocos de códigos de erro do ecossistema.
 
 ## Segurança
 
@@ -258,7 +346,8 @@ Relate vulnerabilidades em particular, como descreve o
 
 Dúvidas e relatos de bugs vão para as
 [issues do GitHub](https://github.com/KaririCode-PHP/exception/issues); pull
-requests precisam passar em `composer check`.
+requests precisam passar em `composer check`, `kcode spec:check` e
+`kcode docs:examples:run`.
 
 ## Histórico de mudanças
 

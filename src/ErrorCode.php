@@ -25,19 +25,34 @@ use BackedEnum;
  *
  * Example:
  *
- *     enum InvoiceCode: int implements ErrorCode
+ * ```php
+ * use KaririCode\Exception\CodeBlock;
+ * use KaririCode\Exception\ErrorCode;
+ *
+ * enum InvoiceCode: int implements ErrorCode
+ * {
+ *     case AmountBelowZero = 7200;
+ *     case LedgerUnreachable = 7250;
+ *
+ *     public static function prefix(): string
  *     {
- *         case AmountBelowZero = 7200;
- *         case LedgerUnreachable = 7250;
- *
- *         public static function prefix(): string { return 'IV'; }
- *
- *         public static function block(): CodeBlock { return new CodeBlock(7200, 7299); }
+ *         return 'IV';
  *     }
+ *
+ *     public static function block(): CodeBlock
+ *     {
+ *         return new CodeBlock(7200, 7299);
+ *     }
+ * }
+ *
+ * assert(InvoiceCode::prefix() === 'IV');
+ * assert(InvoiceCode::block()->contains(InvoiceCode::LedgerUnreachable->value));
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §8.4 (code sub-ranges) and §18 (enums
  * over magic numbers); ADR-001; ADR-002.
  *
+ * @api
  * @see https://www.php.net/manual/en/language.enumerations.backed.php
  */
 interface ErrorCode extends BackedEnum

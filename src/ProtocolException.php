@@ -25,19 +25,36 @@ use UnexpectedValueException;
  *
  * Example:
  *
- *     final class MalformedPayloadException extends ProtocolException
+ * ```php
+ * use KaririCode\Contract\Exception\Protocol;
+ * use KaririCode\Exception\ProtocolException;
+ *
+ * final class MalformedPayloadException extends ProtocolException
+ * {
+ *     public static function notJson(\JsonException $previous): self
  *     {
- *         public static function notJson(\JsonException $previous): self
- *         {
- *             return new self(InvoiceCode::MalformedPayload, 'The invoice payload is not valid JSON.', $previous);
- *         }
+ *         return new self(InvoiceCode::MalformedPayload, 'The invoice payload is not valid JSON.', $previous);
  *     }
+ * }
+ *
+ * $e = null;
+ *
+ * try {
+ *     json_decode('{"amount":', flags: JSON_THROW_ON_ERROR);
+ * } catch (\JsonException $previous) {
+ *     $e = MalformedPayloadException::notJson($previous);
+ * }
+ *
+ * assert($e instanceof Protocol && $e instanceof \UnexpectedValueException);
+ * assert($e->getMessage() === '[IV_7230] The invoice payload is not valid JSON.');
+ * ```
  *
  * The HTTP edge answers 400.
  *
  * References: KaririCode Spec V4.3.3 §8.4 and §20.1; kariricode/contract
  * Exception\Protocol; ADR-001; RFC 9110 §15.5.1.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.1
  */
 abstract class ProtocolException extends UnexpectedValueException implements Protocol

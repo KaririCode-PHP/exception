@@ -25,19 +25,30 @@ use Throwable;
  *
  * Example:
  *
- *     final class NegativeAmountException extends ValidationException
+ * ```php
+ * use KaririCode\Contract\Exception\Validation;
+ * use KaririCode\Exception\ValidationException;
+ *
+ * final class NegativeAmountException extends ValidationException
+ * {
+ *     public static function belowZero(): self
  *     {
- *         public static function belowZero(): self
- *         {
- *             return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
- *         }
+ *         return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
  *     }
+ * }
+ *
+ * $e = NegativeAmountException::belowZero();
+ *
+ * assert($e instanceof Validation && $e instanceof \DomainException);
+ * assert($e->getMessage() === '[IV_7200] An invoice amount cannot be negative.');
+ * ```
  *
  * The HTTP edge answers 422.
  *
  * References: KaririCode Spec V4.3.3 §8.1 and §8.4; kariricode/contract
  * Exception\Validation; ADR-001; RFC 9110 §15.5.21.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.21
  */
 abstract class ValidationException extends DomainException implements Validation

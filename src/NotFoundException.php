@@ -25,19 +25,30 @@ use Throwable;
  *
  * Example:
  *
- *     final class InvoiceNotFoundException extends NotFoundException
+ * ```php
+ * use KaririCode\Contract\Exception\NotFound;
+ * use KaririCode\Exception\NotFoundException;
+ *
+ * final class InvoiceNotFoundException extends NotFoundException
+ * {
+ *     public static function forNumber(): self
  *     {
- *         public static function forNumber(): self
- *         {
- *             return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
- *         }
+ *         return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
  *     }
+ * }
+ *
+ * $e = InvoiceNotFoundException::forNumber();
+ *
+ * assert($e instanceof NotFound && $e instanceof \OutOfBoundsException);
+ * assert($e->getMessage() === '[IV_7210] No invoice has that number.');
+ * ```
  *
  * The HTTP edge answers 404.
  *
  * References: KaririCode Spec V4.3.3 §8.4 and §9.3 (E-036);
  * kariricode/contract Exception\NotFound; ADR-001; RFC 9110 §15.5.5.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.5
  */
 abstract class NotFoundException extends OutOfBoundsException implements NotFound
