@@ -4,6 +4,35 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.5] — 2026-12-11
+
+Documentation, declarations and toolchain only; the code of `src/` is the
+same as in 2.0.0. The package now conforms to KaririCode Specification
+4.5.0.
+
+### Added
+
+- Every type carries the tier `@api`, and the README's *Compatibility*
+  section states what the version number promises (ADR-004, Spec 4.5.0
+  §32.3).
+- Every type's docblock shows a fenced `php` example that runs; with the
+  READMEs and SPEC-001, 32 examples run under `kcode docs:examples:run`
+  (§17.3), after `tests/Documentation/prelude.php`.
+- README sections *Limits*, *Errors*, *Conformance* and *Compatibility*, in
+  English and Portuguese, and the ARFA and ASVS badges.
+- SECURITY.md maps the package's control to ASVS 5.0 16.4.1.
+- Quality record QD-V450-COMPLIANCE; conformance tests for the tiers, the
+  runnable examples and the declarations.
+
+### Changed
+
+- `composer.json`: the Spec 4.5.0, ARFA 1.3 and ASVS 5.0 declarations and
+  the error-code range move under `extra.kariricode`, where kcode and the
+  portal read them (errata E-044).
+- Code style: PER-CS 3.0 (`@PER-CS3x0`); no file changed.
+- CI: KaririCode Devkit 1.6.0, verified by SHA-256, and two more steps:
+  `kcode spec:check` and `kcode docs:examples:run`.
+
 ## [2.0.4] — 2026-12-07
 
 Registry and documentation only; the code is the same as in 2.0.0.

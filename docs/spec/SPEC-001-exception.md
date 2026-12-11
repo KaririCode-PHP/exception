@@ -14,7 +14,7 @@ to log, and a check of its code table. The package depends on PHP `^8.4`
 and kariricode/contract `^2.11`, nothing else, so it can never be part of a
 dependency cycle (§31).
 
-```
+```text
  kariricode/contract   Exception\ExceptionInterface + 6 families (interfaces)
           ▲
           │ implements
@@ -47,6 +47,7 @@ Thirteen types, all in `KaririCode\Exception`.
 ### 2.1 Constructor of every family base
 
 ```php
+// illustrative: the constructor signature, not a program
 public function __construct(ErrorCode $errorCode, string $message, ?Throwable $previous = null)
 ```
 
@@ -112,6 +113,9 @@ identifiers PHP has validated, and never the rejected prefix or value.
 2. Declare the codes:
 
    ```php
+   use KaririCode\Exception\CodeBlock;
+   use KaririCode\Exception\ErrorCode;
+
    enum InvoiceCode: int implements ErrorCode
    {
        case AmountBelowZero = 7200;
@@ -127,6 +131,8 @@ identifiers PHP has validated, and never the rejected prefix or value.
    constructors whose text states the rule:
 
    ```php
+   use KaririCode\Exception\RuntimeException;
+
    final class LedgerUnavailableException extends RuntimeException
    {
        public static function unreachable(\Throwable $previous): self

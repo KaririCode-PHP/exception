@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// KaririCode Spec V4.3.3 §29.1 "composer cs-check": PER Coding Style clean.
+// KaririCode Spec 4.5.0 §29.1 "composer cs-check": PER Coding Style 3.0 clean.
 $finder = (new PhpCsFixer\Finder())
     ->in([__DIR__ . '/src', __DIR__ . '/tests'])
     ->append([__FILE__, __DIR__ . '/devkit.php']);
@@ -10,7 +10,7 @@ $finder = (new PhpCsFixer\Finder())
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
     ->setRules([
-        '@PER-CS2.0' => true,
+        '@PER-CS3x0' => true,
         'declare_strict_types' => true,
         'no_unused_imports' => true,
         'ordered_imports' => ['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha'],

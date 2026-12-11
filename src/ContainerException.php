@@ -25,19 +25,31 @@ use Throwable;
  *
  * Example:
  *
- *     final class GatewayUnbuildableException extends ContainerException
+ * ```php
+ * use KaririCode\Contract\Exception\ContainerFailure;
+ * use KaririCode\Exception\ContainerException;
+ *
+ * final class GatewayUnbuildableException extends ContainerException
+ * {
+ *     public static function factoryFailed(\Throwable $previous): self
  *     {
- *         public static function factoryFailed(\Throwable $previous): self
- *         {
- *             return new self(InvoiceCode::GatewayUnbuildable, 'The payment gateway factory failed.', $previous);
- *         }
+ *         return new self(InvoiceCode::GatewayUnbuildable, 'The payment gateway factory failed.', $previous);
  *     }
+ * }
+ *
+ * $cause = new \LogicException('The gateway needs an API key.');
+ * $e = GatewayUnbuildableException::factoryFailed($cause);
+ *
+ * assert($e instanceof ContainerFailure && $e instanceof \LogicException);
+ * assert($e->getCode() === 7240 && $e->getPrevious() === $cause);
+ * ```
  *
  * The HTTP edge answers 500.
  *
  * References: KaririCode Spec V4.3.3 §8.4; kariricode/contract
  * Exception\ContainerFailure; ADR-001; PHP-FIG PSR-11 §1.3.
  *
+ * @api
  * @see https://www.php-fig.org/psr/psr-11/
  */
 abstract class ContainerException extends LogicException implements ContainerFailure
