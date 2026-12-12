@@ -90,7 +90,7 @@ final class SpecConformanceTest extends TestCase
         }
 
         self::assertSame([], $found);
-        self::assertCount(13, self::types(), 'src/ holds the 13 types of SPEC-001 §2');
+        self::assertCount(21, self::types(), 'src/ holds the 21 types of SPEC-001 §2');
     }
 
     #[Test]
