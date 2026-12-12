@@ -13,6 +13,9 @@ follows [Semantic Versioning](https://semver.org/).
   the line of `new self(...)` inside the exception class. PHP records both
   when `new` runs; the constructor copies them from frame #0 of the trace
   PHP already took, which keeps the named constructor (SPEC-001 §2.1).
+- CODE-BLOCKS.md: the FW row records the codes kariricode/framework 4.2.0
+  adds for its ARFA core, FW_9330–FW_9361, and the sub-blocks they use;
+  9370–9399 stay unused.
 
 ### Performance
 
