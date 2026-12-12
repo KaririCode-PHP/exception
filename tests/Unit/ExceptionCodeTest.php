@@ -42,6 +42,8 @@ final class ExceptionCodeTest extends TestCase
             'InvalidPrefix' => 1502,
             'NotIntBacked' => 1503,
             'CodeOutsideBlock' => 1504,
+            'ValidResultIsNoFailure' => 1505,
+            'AllowedDecisionIsNoFailure' => 1506,
         ], $codes);
     }
 }

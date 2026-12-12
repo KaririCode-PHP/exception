@@ -4,6 +4,31 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] — unreleased
+
+Adds the classification of the protocol-agnostic error model
+(KaririCode Specification ADR-001) and the bases of the five families
+kariricode/contract 2.14.0 adds. Requires kariricode/contract `^2.14`.
+
+### Added
+
+- `UnauthenticatedException`, `PermissionDeniedException`,
+  `ConflictException`, `ResourceExhaustedException` (with
+  `$retryAfterSeconds`, never below 1) and `DeadlineExceededException`:
+  abstract bases, each on SPL's `\RuntimeException` and one family (ADR-005).
+- `Category`: one case per family and `Internal`; `Category::of()` reads
+  types only and fails closed when a Throwable has two families; a PSR-11
+  container exception is `ContainerFailure` even when it is also `NotFound`.
+- `Failure`: category, text for the caller, component code, field errors,
+  delay and cause, built by `Failure::of()`, `Failure::invalid()` and
+  `Failure::rateLimited()`. The text follows decision 3 of Specification
+  ADR-001: a `ClientSafe` text where allowed, the untagged message of
+  `Validation`, `Protocol` and `NotFound`, a generic text otherwise; a fault
+  of the server keeps neither its message nor its code.
+- `InvalidFailureException` with EX_1505 (a valid result) and EX_1506 (an
+  allowed decision).
+- ADR-005; psr/container in `require-dev`, for the test of the PSR-11 rule.
+
 ## [2.0.6] — 2026-12-12
 
 The API is the same as in 2.0.0. `CarriesErrorCode` changes for the first

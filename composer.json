@@ -20,7 +20,10 @@
     ],
     "require": {
         "php": "^8.4",
-        "kariricode/contract": "^2.11"
+        "kariricode/contract": "^2.14"
+    },
+    "require-dev": {
+        "psr/container": "^2.0"
     },
     "autoload": {
         "psr-4": {

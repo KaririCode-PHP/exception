@@ -41,7 +41,8 @@ This package does the repeated part once:
 
 | Piece | What you get |
 |---|---|
-| Family bases | `ValidationException`, `NotFoundException`, `ConfigurationException`, `ProtocolException`, `ContainerException`, `RuntimeException`: each extends the SPL class the contract suggests and implements that family alone |
+| Family bases | `ValidationException`, `NotFoundException`, `ConfigurationException`, `ProtocolException`, `ContainerException`, `RuntimeException`, and since 2.1.0 `UnauthenticatedException`, `PermissionDeniedException`, `ConflictException`, `ResourceExhaustedException`, `DeadlineExceededException`: each extends the SPL class the contract suggests and implements that family alone |
+| Classification | `Category` and `Failure` (2.1.0): what a failure means at any protocol edge, the text a caller may read, the code, the field errors and the delay, one classification for HTTP, gRPC, GraphQL, the console and the queue |
 | Codes | an int-backed enum per component (`ErrorCode`); PHP rejects duplicate values, and `ErrorCodeTable` checks prefix and block in your conformance test |
 | Messages | `[IV_7250] The ledger store is unreachable.`, with control characters, line separators and bidirectional controls escaped and invalid UTF-8 replaced, so no value can forge a log line |
 | Registry | [`CODE-BLOCKS.md`](CODE-BLOCKS.md): every component's block, checked in CI, shipped with the package |
@@ -51,7 +52,7 @@ It depends on PHP 8.4 and `kariricode/contract` only, so any component can use i
 ## Requirements
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
 
 ## Installation
 
@@ -147,6 +148,11 @@ The edge maps families, not components:
 | `ProtocolException` | `\UnexpectedValueException` | `Protocol` | 400 |
 | `ContainerException` | `\LogicException` | `ContainerFailure` | 500 |
 | `RuntimeException` | `\RuntimeException` | `Runtime` | 503 (retryable) or 500 |
+| `UnauthenticatedException` | `\RuntimeException` | `Unauthenticated` | 401 |
+| `PermissionDeniedException` | `\RuntimeException` | `PermissionDenied` | 403 |
+| `ConflictException` | `\RuntimeException` | `Conflict` (under `Runtime`) | 409 |
+| `ResourceExhaustedException` | `\RuntimeException` | `ResourceExhausted` (under `Runtime`) | 429 |
+| `DeadlineExceededException` | `\RuntimeException` | `DeadlineExceeded` (under `Runtime`) | 504 |
 
 ```php
 use KaririCode\Contract\Exception\NotFound;
@@ -173,6 +179,32 @@ assert($response['status'] === 404);
 ```
 
 The message goes to the logs with a correlation ID; users get a generic text (Spec V4.3.3 §23.6).
+
+### One failure for every protocol
+
+`Failure::of()` gives an edge everything it encodes, whatever its protocol ([ADR-005](docs/adr/ADR-005-failure-classification.md), [Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)): the `Category`, the text a caller may read, the component's code, the field errors and the delay before a retry. The HTTP package turns it into problem details, the gRPC package into a status, the console into an exit code.
+
+```php
+use KaririCode\Exception\Category;
+use KaririCode\Exception\Failure;
+
+$missing = Failure::of(InvoiceNotFoundException::forNumber());
+
+assert($missing->category === Category::NotFound);
+assert($missing->message === 'No invoice has that number.');
+assert($missing->code === 'IV_7210');
+
+$down = Failure::of(LedgerUnavailableException::unreachable(new \RuntimeException('Connection refused.')));
+
+assert($down->category === Category::Runtime);
+assert($down->message === 'The service is temporarily unavailable; try again later.');
+assert($down->code === null);
+```
+
+- A fault of the server (`Runtime`, `DeadlineExceeded`, `Configuration`, `ContainerFailure`, or a Throwable without a family) never shows its message or its code; the cause stays in `$failure->cause` for the logs.
+- An exception that implements `Contract\Exception\ClientSafe` shows its `clientMessage()` instead of the generic text, except for `Runtime` itself and the faults of the server.
+- `Failure::invalid($validationResult)` lists every field error; `Failure::rateLimited($decision)` keeps the delay of a denied decision.
+- A Throwable with two families fails closed, and an exception of a PSR-11 container is `ContainerFailure` even when it is also `NotFound`.
 
 ### Check the table in your conformance suite
 
@@ -271,15 +303,15 @@ assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledge
 
 - It cannot keep secrets, personal data or rejected values out of a message: the text is the author's, and so is that rule (errata E-047, [SECURITY.md](SECURITY.md)).
 - It does not check that a block is free. `ErrorCodeTable` checks one enum against its own `block()`; overlaps between components are found by the registry test over [`CODE-BLOCKS.md`](CODE-BLOCKS.md) ([ADR-002](docs/adr/ADR-002-code-block-registry.md)).
-- It does not map families to HTTP statuses or write responses. The table under [Catch by family at the edge](#catch-by-family-at-the-edge) is the convention the edge applies.
+- It does not map categories to HTTP statuses, gRPC codes or exit codes, and writes no response: each protocol package encodes a `Failure`, as [Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md) sets.
 - An exception carries a code, a message and a previous exception, and no context bag ([ADR-001](docs/adr/ADR-001-family-bases-over-the-contract.md)).
 - Code enums are int-backed: `ErrorCodeTable` rejects a string-backed enum (EX_1503), and an exception built from one reports code 0 ([SPEC-001](docs/spec/SPEC-001-exception.md) §2.1).
 - Messages are not translated. They are written for operators; what a user reads comes from the edge.
-- It does not depend on `psr/container`: a container that implements PSR-11 adds `Psr\Container\ContainerExceptionInterface` to its own subclass of `ContainerException`.
+- It does not depend on `psr/container`: a container that implements PSR-11 adds `Psr\Container\ContainerExceptionInterface` to its own subclass of `ContainerException`, and `Category::of()` finds that interface by name.
 
 ## Errors
 
-Both exceptions extend `ConfigurationException`: a broken code table is a set-up error, found by the component's conformance test.
+All three exceptions extend `ConfigurationException`: a broken code table, or an edge that builds a failure from an outcome that is not one, is a set-up error found by tests.
 
 | Code | Exception | Thrown when |
 |---|---|---|
@@ -288,6 +320,8 @@ Both exceptions extend `ConfigurationException`: a broken code table is a set-up
 | EX_1502 | `InvalidErrorCodeTableException` | the prefix does not have the registry's shape |
 | EX_1503 | `InvalidErrorCodeTableException` | the enum is not int-backed |
 | EX_1504 | `InvalidErrorCodeTableException` | a case lies outside the enum's own block |
+| EX_1505 | `InvalidFailureException` | `Failure::invalid()` gets a result that is valid |
+| EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
 
 ## Conformance
 
@@ -304,7 +338,7 @@ The gates and their latest results: [QD-V450-COMPLIANCE](docs/quality/QD-V450-CO
 
 ## Compatibility
 
-Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1504 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out.
+Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out.
 
 ## Upgrading
 

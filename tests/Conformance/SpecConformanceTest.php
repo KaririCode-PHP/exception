@@ -8,16 +8,24 @@ use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\ContainerFailure;
 use KaririCode\Contract\Exception\ExceptionInterface;
 use KaririCode\Contract\Exception\NotFound;
+use KaririCode\Contract\Exception\PermissionDenied;
 use KaririCode\Contract\Exception\Protocol;
 use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Contract\Exception\Unauthenticated;
 use KaririCode\Contract\Exception\Validation;
 use KaririCode\Exception\CarriesErrorCode;
+use KaririCode\Exception\Category;
 use KaririCode\Exception\ConfigurationException;
+use KaririCode\Exception\ConflictException;
 use KaririCode\Exception\ContainerException;
+use KaririCode\Exception\DeadlineExceededException;
 use KaririCode\Exception\ErrorCode;
 use KaririCode\Exception\NotFoundException;
+use KaririCode\Exception\PermissionDeniedException;
 use KaririCode\Exception\ProtocolException;
+use KaririCode\Exception\ResourceExhaustedException;
 use KaririCode\Exception\RuntimeException;
+use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
@@ -42,17 +50,24 @@ final class SpecConformanceTest extends TestCase
         Configuration::class,
         ContainerFailure::class,
         NotFound::class,
+        PermissionDenied::class,
         Protocol::class,
         Runtime::class,
+        Unauthenticated::class,
         Validation::class,
     ];
 
     private const array FAMILY_BASES = [
         ConfigurationException::class,
+        ConflictException::class,
         ContainerException::class,
+        DeadlineExceededException::class,
         NotFoundException::class,
+        PermissionDeniedException::class,
         ProtocolException::class,
+        ResourceExhaustedException::class,
         RuntimeException::class,
+        UnauthenticatedException::class,
         ValidationException::class,
     ];
 
@@ -79,7 +94,7 @@ final class SpecConformanceTest extends TestCase
     }
 
     #[Test]
-    public function classesAreFinalUnlessTheyAreTheSixFamilyBases(): void
+    public function classesAreFinalUnlessTheyAreTheFamilyBases(): void
     {
         $abstract = [];
 
@@ -294,10 +309,12 @@ final class SpecConformanceTest extends TestCase
     public function theCodeEnumsImplementErrorCode(): void
     {
         foreach (self::types() as $type) {
-            if ($type->isEnum()) {
+            if ($type->isEnum() && $type->getName() !== Category::class) {
                 self::assertTrue($type->implementsInterface(ErrorCode::class), $type->getName());
             }
         }
+
+        self::assertFalse((new ReflectionClass(Category::class))->implementsInterface(ErrorCode::class), 'Category classifies failures; it is no code table');
     }
 
     #[Test]
@@ -306,7 +323,7 @@ final class SpecConformanceTest extends TestCase
         /** @var array{require: array<string, string>} $composer */
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.11'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
+        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.14'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
     }
 
     #[Test]

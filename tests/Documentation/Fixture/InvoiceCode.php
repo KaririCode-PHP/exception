@@ -14,6 +14,11 @@ enum InvoiceCode: int implements ErrorCode
     case MalformedPayload = 7230;
     case GatewayUnbuildable = 7240;
     case LedgerUnreachable = 7250;
+    case SessionExpired = 7260;
+    case TenantSuspended = 7265;
+    case InvoiceChanged = 7270;
+    case QuotaUsedUp = 7275;
+    case LedgerTimedOut = 7280;
 
     #[\Override]
     public static function prefix(): string
