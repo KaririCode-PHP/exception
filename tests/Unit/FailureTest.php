@@ -200,6 +200,44 @@ final class FailureTest extends TestCase
         self::assertSame('The service is temporarily unavailable; try again later.', Failure::of($down)->message);
     }
 
+    /**
+     * @return iterable<string, array{Closure(): Throwable}>
+     */
+    public static function clientSafeServerFaults(): iterable
+    {
+        yield 'configuration' => [static fn(): Throwable => new class (InvoiceCode::TaxRateUnset, 'Tax rate unset in /etc/app.ini.') extends ConfigurationException implements ClientSafe {
+            #[\Override]
+            public function clientMessage(): string
+            {
+                return 'Never shown for a fault of the server.';
+            }
+        }];
+        yield 'container failure' => [static fn(): Throwable => new class (InvoiceCode::GatewayUnbuildable, 'Gateway factory failed.') extends ContainerException implements ClientSafe {
+            #[\Override]
+            public function clientMessage(): string
+            {
+                return 'Never shown for a fault of the server.';
+            }
+        }];
+        yield 'no family' => [static fn(): Throwable => new class ('No family at all.') extends \RuntimeException implements ClientSafe {
+            #[\Override]
+            public function clientMessage(): string
+            {
+                return 'Never shown for a fault of the server.';
+            }
+        }];
+    }
+
+    /**
+     * @param Closure(): Throwable $build
+     */
+    #[Test]
+    #[DataProvider('clientSafeServerFaults')]
+    public function aClientSafeTextNeverReplacesTheGenericTextOfAFaultOfTheServer(Closure $build): void
+    {
+        self::assertSame('The server could not complete the request.', Failure::of($build())->message);
+    }
+
     #[Test]
     public function theDelayComesFromAnExhaustedQuotaOrAnOpenCircuit(): void
     {
