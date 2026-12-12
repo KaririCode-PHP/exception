@@ -1,24 +1,25 @@
-# SPEC-001: kariricode/exception 2.0
+# SPEC-001: kariricode/exception 2.1
 
-- **Version:** 2.0.0
-- **Date:** 2026-11-27
+- **Version:** 2.1.0
+- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0)
 - **Conformance:** KaririCode Specification V4.3.3, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1
-- **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain)
+- **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain), ADR-005 (failure classification)
 
 ## 1. Purpose and position
 
-Optional base classes for the six exception families of
-kariricode/contract (Spec V4.3.3 §8.4). A component that uses them gets the
+Optional base classes for the exception families of kariricode/contract
+(Spec V4.3.3 §8.4), and, since 2.1.0, the one classification of failures
+that every protocol edge encodes (KaririCode Specification ADR-001). A component that uses them gets the
 SPL parent of each family, a `[PREFIX_code]` message tag, text that is safe
 to log, and a check of its code table. The package depends on PHP `^8.4`
-and kariricode/contract `^2.11`, nothing else, so it can never be part of a
+and kariricode/contract `^2.14.1`, nothing else, so it can never be part of a
 dependency cycle (§31).
 
 ```text
- kariricode/contract   Exception\ExceptionInterface + 6 families (interfaces)
+ kariricode/contract   Exception\ExceptionInterface + 8 families, 3 subfamilies of Runtime, ClientSafe
           ▲
-          │ implements
- kariricode/exception  6 abstract bases · ErrorCode · CodeBlock · ErrorCodeTable
+          │ implements, reads
+ kariricode/exception  11 abstract bases · ErrorCode · CodeBlock · ErrorCodeTable · Category · Failure
           ▲
           │ extends (optional)
  component             InvoiceCode enum + one final class per failure
@@ -26,7 +27,7 @@ dependency cycle (§31).
 
 ## 2. Public API
 
-Thirteen types, all in `KaririCode\Exception`.
+Twenty-one types, all in `KaririCode\Exception`.
 
 | Type | Kind | Role |
 |---|---|---|
@@ -40,15 +41,25 @@ Thirteen types, all in `KaririCode\Exception`.
 | `ProtocolException` | abstract class | `\UnexpectedValueException` + `Protocol` |
 | `ContainerException` | abstract class | `\LogicException` + `ContainerFailure` |
 | `RuntimeException` | abstract class | `\RuntimeException` + `Runtime` |
+| `UnauthenticatedException` | abstract class (2.1.0) | `\RuntimeException` + `Unauthenticated` |
+| `PermissionDeniedException` | abstract class (2.1.0) | `\RuntimeException` + `PermissionDenied` |
+| `ConflictException` | abstract class (2.1.0) | `\RuntimeException` + `Conflict` (a `Runtime`) |
+| `ResourceExhaustedException` | abstract class (2.1.0) | `\RuntimeException` + `ResourceExhausted` (a `Runtime`); `$retryAfterSeconds`, at least 1 or null |
+| `DeadlineExceededException` | abstract class (2.1.0) | `\RuntimeException` + `DeadlineExceeded` (a `Runtime`) |
+| `Category` | string-backed enum (2.1.0) | one case per family and `Internal`; `of(Throwable)`, `isClientFault()` |
+| `Failure` | final readonly class (2.1.0) | `category`, `message`, `code`, `violations`, `retryAfterSeconds`, `cause`; `of()`, `invalid()`, `rateLimited()` |
 | `ExceptionCode` | enum | this package's codes, EX 1500–1599 |
 | `InvalidCodeBlockException` | final class | EX_1500 |
 | `InvalidErrorCodeTableException` | final class | EX_1501–EX_1504 |
+| `InvalidFailureException` | final class (2.1.0) | EX_1505–EX_1506 |
 
 ### 2.1 Constructor of every family base
 
 ```php
 // illustrative: the constructor signature, not a program
 public function __construct(ErrorCode $errorCode, string $message, ?Throwable $previous = null)
+// ResourceExhaustedException only:
+public function __construct(ErrorCode $errorCode, string $message, ?int $retryAfterSeconds = null, ?Throwable $previous = null)
 ```
 
 - `getCode()` returns `$errorCode->value` when the enum is int-backed, and
@@ -99,6 +110,17 @@ failure:
 
 An enum without cases is valid. Messages name the enum and the case, both
 identifiers PHP has validated, and never the rejected prefix or value.
+
+### 2.5 Classification (2.1.0)
+
+| Member | Semantics |
+|---|---|
+| `Category::of()` | reads types only, in this order, so a Throwable with two families fails closed: a PSR-11 `ContainerExceptionInterface` (by name) or `ContainerFailure`, `Configuration`, `Conflict`, `ResourceExhausted`, `DeadlineExceeded`, `Runtime`, `Unauthenticated`, `PermissionDenied`, `NotFound`, `Protocol`, `Validation`; anything else is `Internal` |
+| `Category::isClientFault()` | true for `Validation`, `Protocol`, `NotFound`, `Unauthenticated`, `PermissionDenied`, `Conflict`, `ResourceExhausted` |
+| `Failure::$message` | a `ClientSafe` text, except for `Runtime`, `Configuration`, `ContainerFailure` and `Internal`; else the untagged message of `Validation`, `Protocol` and `NotFound` (the generic text when that is empty); else the generic text of the category |
+| `Failure::$code` | the `PREFIX_code` the message starts with, for a client fault; null otherwise |
+| `Failure::$retryAfterSeconds` | from `ResourceExhausted` or `Resilience\CallNotPermittedException`; from a denied `RateLimitDecision`, at least 1 |
+| `Failure::invalid()`, `Failure::rateLimited()` | throw `InvalidFailureException` (EX_1505, EX_1506) for a valid result or an allowed decision |
 
 ## 3. Invariants
 

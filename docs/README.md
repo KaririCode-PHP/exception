@@ -1,6 +1,6 @@
 # kariricode/exception — Documentation
 
-Index of the design records for version 2.0.6. The specification states
+Index of the design records for version 2.1.0. The specification states
 what the package contains and promises, the ADRs state why, and the quality
 record states what has been verified.
 
@@ -11,6 +11,7 @@ record states what has been verified.
 | [ADR-002](adr/ADR-002-code-block-registry.md) | Decision | `CODE-BLOCKS.md` as the registry of record; resolution rule; the seven moves |
 | [ADR-003](adr/ADR-003-toolchain-through-kcode.md) | Decision | Spec V4.3.3 gates through KaririCode Devkit with the root configs |
 | [ADR-004](adr/ADR-004-compatibility-promise.md) | Decision | every public type is `@api`; what the version number promises and what it leaves out |
+| [ADR-005](adr/ADR-005-failure-classification.md) | Decision | five more family bases; `Category` and `Failure`, one classification for every protocol edge (Specification ADR-001); fail closed; PSR-11 lookups are faults of the server |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gate results against Spec 4.5.0, the examples run, the tiers |
 | [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) | Quality record | gate results against Spec V4.3.3, for 2.0.0 |
 | [CODE-BLOCKS.md](../CODE-BLOCKS.md) | Registry | every component's block of error codes |

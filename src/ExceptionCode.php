@@ -6,8 +6,10 @@ namespace KaririCode\Exception;
 
 /**
  * Codes of kariricode/exception itself: block 1500–1599, prefix EX, in the
- * registry. They flag mistakes in a component's code table, so they surface
- * in that component's conformance test long before production.
+ * registry. EX_1500–EX_1504 flag mistakes in a component's code table, so
+ * they surface in that component's conformance test long before
+ * production; EX_1505 and EX_1506 flag an edge that builds a Failure from
+ * an outcome that is not one.
  *
  * Preconditions: values are stable API; a retired case keeps its number
  * out of circulation.
@@ -38,6 +40,8 @@ enum ExceptionCode: int implements ErrorCode
     case InvalidPrefix = 1502;
     case NotIntBacked = 1503;
     case CodeOutsideBlock = 1504;
+    case ValidResultIsNoFailure = 1505;
+    case AllowedDecisionIsNoFailure = 1506;
 
     #[\Override]
     public static function prefix(): string
