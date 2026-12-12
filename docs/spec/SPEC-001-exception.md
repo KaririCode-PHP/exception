@@ -56,6 +56,10 @@ public function __construct(ErrorCode $errorCode, string $message, ?Throwable $p
 - `$errorCode` is `public private(set)`: readable by anyone, written only
   by the base class, once, in this constructor.
 - `getPrevious()` returns `$previous`.
+- `getFile()` and `getLine()` name the line that called the named
+  constructor when the exception is built inside a static method of its own
+  hierarchy; otherwise they name the line of `new`, as PHP does. The trace
+  is the one PHP took: frame #0 is the named constructor.
 
 ### 2.2 Message
 
@@ -157,6 +161,6 @@ major.
 
 ## 6. Verification
 
-`tests/Unit` covers every type (315 tests, MSI 100% under Infection);
+`tests/Unit` covers every type (304 tests, MSI 100% under Infection);
 `tests/Conformance` enforces §29.2 over `src/` and checks the registry;
 `docs/quality/QD-V433-COMPLIANCE.md` records the gate results.
