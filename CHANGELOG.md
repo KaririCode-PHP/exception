@@ -4,7 +4,11 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.6] — 2026-12-12
+
+The API is the same as in 2.0.0. `CarriesErrorCode` changes for the first
+time since then: faster messages of printable ASCII, and named constructors
+that point `getFile()` and `getLine()` at their caller.
 
 ### Changed
 

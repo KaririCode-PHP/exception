@@ -1,6 +1,6 @@
 # kariricode/exception — Documentation
 
-Index of the design records for version 2.0.5. The specification states
+Index of the design records for version 2.0.6. The specification states
 what the package contains and promises, the ADRs state why, and the quality
 record states what has been verified.
 
