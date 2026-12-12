@@ -8,6 +8,7 @@ use KaririCode\Exception\CarriesErrorCode;
 use KaririCode\Exception\CodeBlock;
 use KaririCode\Exception\RuntimeException;
 use KaririCode\Exception\Tests\Fixture\InvoiceCode;
+use KaririCode\Exception\Tests\Fixture\InvoiceFactory;
 use KaririCode\Exception\Tests\Fixture\LedgerUnavailableException;
 use KaririCode\Exception\Tests\Fixture\LegacyInvoiceException;
 use KaririCode\Exception\Tests\Fixture\NegativeAmountException;
@@ -169,6 +170,80 @@ final class CarriesErrorCodeTest extends TestCase
         self::assertSame('"' . $multibyte . '"', NegativeAmountException::quoted($multibyte));
         self::assertSame('"' . $multibyte . '…"', NegativeAmountException::quoted($multibyte . 'ç'));
         self::assertSame('"' . str_repeat('a', 127) . '\n…"', NegativeAmountException::quoted(str_repeat('a', 127) . "\n\n"));
+    }
+
+    #[Test]
+    public function printableAsciiPassesUntouched(): void
+    {
+        $printable = implode('', array_map(chr(...), range(0x20, 0x7E)));
+
+        self::assertSame('[IV_7200] ' . $printable, NegativeAmountException::withText($printable)->getMessage());
+    }
+
+    #[Test]
+    public function theFullPathLeavesEveryPrintableAsciiCharacterAlone(): void
+    {
+        // The trailing line feed forces the regex path; if the escaped set ever
+        // took a printable ASCII character, the shortcut for such text would
+        // be wrong and this would fail.
+        for ($byte = 0x20; $byte <= 0x7E; ++$byte) {
+            self::assertSame(
+                '[IV_7200] ' . chr($byte) . '\n',
+                NegativeAmountException::withText(chr($byte) . "\n")->getMessage(),
+            );
+        }
+    }
+
+    #[Test]
+    public function pointsFileAndLineAtTheCallerOfANamedConstructor(): void
+    {
+        $line = __LINE__ + 1;
+        $exception = NegativeAmountException::belowZero();
+
+        self::assertSame(__FILE__, $exception->getFile());
+        self::assertSame($line, $exception->getLine());
+    }
+
+    #[Test]
+    public function keepsTheNamedConstructorAsTraceFrameZero(): void
+    {
+        $frame = NegativeAmountException::belowZero()->getTrace()[0];
+
+        self::assertSame('belowZero', $frame['function']);
+        self::assertSame(NegativeAmountException::class, $frame['class'] ?? null);
+    }
+
+    #[Test]
+    public function keepsTheLineOfNewForADirectConstruction(): void
+    {
+        $line = __LINE__ + 1;
+        $exception = new NegativeAmountException(InvoiceCode::AmountBelowZero, 'Direct.');
+
+        self::assertSame(__FILE__, $exception->getFile());
+        self::assertSame($line, $exception->getLine());
+    }
+
+    #[Test]
+    public function keepsTheLineOfNewWhenPhpItselfCallsTheNamedConstructor(): void
+    {
+        // Called from array_map(), frame #0 has no caller line to copy.
+        [$exception] = array_map(NegativeAmountException::belowZero(...), [0]);
+        $method = new \ReflectionMethod(NegativeAmountException::class, 'belowZero');
+
+        self::assertSame($method->getFileName(), $exception->getFile());
+        self::assertGreaterThan($method->getStartLine(), $exception->getLine());
+        self::assertLessThan($method->getEndLine(), $exception->getLine());
+    }
+
+    #[Test]
+    public function aStaticMethodOfAnotherClassIsNotANamedConstructor(): void
+    {
+        $exception = InvoiceFactory::negativeAmount();
+        $method = new \ReflectionMethod(InvoiceFactory::class, 'negativeAmount');
+
+        self::assertSame($method->getFileName(), $exception->getFile());
+        self::assertGreaterThan($method->getStartLine(), $exception->getLine());
+        self::assertLessThan($method->getEndLine(), $exception->getLine());
     }
 
     #[Test]

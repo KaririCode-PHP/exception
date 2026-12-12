@@ -18,6 +18,11 @@ use Throwable;
  * invalid UTF-8 becomes U+FFFD, so text that slipped into a message can
  * neither forge a log line (CWE-117) nor break a JSON log encoder.
  *
+ * getFile() and getLine() name the line that called the named constructor
+ * when the exception is built inside a static method of its own hierarchy,
+ * and the line of `new` otherwise; the trace keeps the named constructor as
+ * frame #0.
+ *
  * Preconditions: the text states the rule that was broken and never repeats
  * the rejected value (errata E-047); an identifier that helps the operator,
  * such as a store or circuit name, goes through quote(). The class using
@@ -67,19 +72,25 @@ use Throwable;
  */
 trait CarriesErrorCode
 {
+    /** U+0020–U+007E: text made only of these needs no neutralisation. */
+    private const string PRINTABLE_ASCII = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~';
+
     /** The component's code for this failure; getCode() returns its value. */
     public private(set) ErrorCode $errorCode;
 
     public function __construct(ErrorCode $errorCode, string $message, ?Throwable $previous = null)
     {
         $code = $errorCode->value;
+        $prefix = $errorCode::prefix();
         $this->errorCode = $errorCode;
 
         parent::__construct(
-            self::neutralise(sprintf('[%s_%s] %s', $errorCode::prefix(), $code, $message)),
+            self::neutralise("[{$prefix}_{$code}] {$message}"),
             is_int($code) ? $code : 0,
             $previous,
         );
+
+        $this->pointAtCaller();
     }
 
     /**
@@ -98,14 +109,43 @@ trait CarriesErrorCode
         return json_encode($text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
-    /** Escapes C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional controls. */
+    /**
+     * PHP records file, line and trace when `new` runs, not at `throw`, so an
+     * exception built by a named constructor would report the line of
+     * `new self(...)` inside its own class. Frame #0 of the trace the engine
+     * already took is the call to that named constructor, with the line that
+     * made it; this copies that line into file and line. Only a static method
+     * of this hierarchy counts as a named constructor: any other origin keeps
+     * the line of `new`, and the trace is left as the engine wrote it.
+     */
+    private function pointAtCaller(): void
+    {
+        $frame = $this->getTrace()[0] ?? null;
+
+        if (
+            ($frame['type'] ?? '') === '::'
+            && isset($frame['file'], $frame['line'], $frame['class'])
+            && $this instanceof $frame['class']
+        ) {
+            $this->file = $frame['file'];
+            $this->line = $frame['line'];
+        }
+    }
+
+    /**
+     * Escapes C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional
+     * controls. Printable ASCII holds none of them and is valid UTF-8, so
+     * such text, the usual case, skips the regex and the UTF-8 scrub.
+     */
     private static function neutralise(string $text): string
     {
-        return preg_replace_callback(
-            '/[\x{0}-\x{1F}\x{7F}-\x{9F}\x{61C}\x{200E}\x{200F}\x{2028}-\x{202E}\x{2066}-\x{2069}]/u',
-            static fn(array $match): string => self::escape($match[0]),
-            self::scrub($text),
-        ) ?? '';
+        return strspn($text, self::PRINTABLE_ASCII) === strlen($text)
+            ? $text
+            : preg_replace_callback(
+                '/[\x{0}-\x{1F}\x{7F}-\x{9F}\x{61C}\x{200E}\x{200F}\x{2028}-\x{202E}\x{2066}-\x{2069}]/u',
+                static fn(array $match): string => self::escape($match[0]),
+                self::scrub($text),
+            ) ?? '';
     }
 
     /** `\n`, `\t` and the other short JSON escapes, `\uXXXX` for the rest. */

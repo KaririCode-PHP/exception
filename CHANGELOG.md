@@ -8,9 +8,23 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- An exception built by a named constructor now reports, in `getFile()`
+  and `getLine()`, the line that called the named constructor instead of
+  the line of `new self(...)` inside the exception class. PHP records both
+  when `new` runs; the constructor copies them from frame #0 of the trace
+  PHP already took, which keeps the named constructor (SPEC-001 §2.1).
 - CODE-BLOCKS.md: the FW row records the codes kariricode/framework 4.2.0
   adds for its ARFA core, FW_9330–FW_9361, and the sub-blocks they use;
   9370–9399 stay unused.
+
+### Performance
+
+- A message made only of printable ASCII, the usual case, skips the
+  neutralisation regex and the UTF-8 scrub; the tag is built by
+  interpolation instead of `sprintf()`. Output is identical. Measured with
+  callgrind on PHP 8.5.13 (throw, depth 10, `zend.exception_ignore_args=1`):
+  17,298 to 12,948 instructions per exception, including the 1,393 the
+  `getFile()`/`getLine()` change costs.
 
 ## [2.0.5] — 2026-12-11
 
