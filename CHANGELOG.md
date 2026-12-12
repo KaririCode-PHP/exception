@@ -4,6 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- CODE-BLOCKS.md: the FW row records the codes kariricode/framework 4.2.0
+  adds for its ARFA core, FW_9330–FW_9361, and the sub-blocks they use;
+  9370–9399 stay unused.
+
 ## [2.0.5] — 2026-12-11
 
 Documentation, declarations and toolchain only; the code of `src/` is the
