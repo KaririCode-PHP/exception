@@ -8,7 +8,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 Adds the classification of the protocol-agnostic error model
 (KaririCode Specification ADR-001) and the bases of the five families
-kariricode/contract 2.14.0 adds. Requires kariricode/contract `^2.14`.
+kariricode/contract 2.14 adds. Requires kariricode/contract `^2.14.1`: Packagist serves the commit of 2.13.0 as 2.14.0.
 
 ### Added
 

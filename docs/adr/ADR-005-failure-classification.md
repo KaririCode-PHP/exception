@@ -88,7 +88,7 @@ service identifier in the text.
 
 6. **psr/container in `require-dev`**, for the test of the PSR-11 rule
    only. The runtime requirement stays PHP and kariricode/contract
-   (`^2.14`).
+   (`^2.14.1`).
 
 ## Alternatives Considered
 
@@ -118,7 +118,9 @@ service identifier in the text.
   and classification"; ADR-001's scope widens accordingly.
 - The generic texts are English and part of the API: changing one changes
   what callers read. Localisation, when it comes, keys on the category.
-- 2.1.0 requires kariricode/contract `^2.14`.
+- 2.1.0 requires kariricode/contract `^2.14.1`: the first release whose
+  tag Packagist serves with the new families (2.14.0 kept the commit of
+  2.13.0).
 
 ## ARFA 1.3
 

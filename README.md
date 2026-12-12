@@ -52,7 +52,7 @@ It depends on PHP 8.4 and `kariricode/contract` only, so any component can use i
 ## Requirements
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1
 
 ## Installation
 

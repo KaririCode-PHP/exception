@@ -12,7 +12,7 @@ Optional base classes for the exception families of kariricode/contract
 that every protocol edge encodes (KaririCode Specification ADR-001). A component that uses them gets the
 SPL parent of each family, a `[PREFIX_code]` message tag, text that is safe
 to log, and a check of its code table. The package depends on PHP `^8.4`
-and kariricode/contract `^2.14`, nothing else, so it can never be part of a
+and kariricode/contract `^2.14.1`, nothing else, so it can never be part of a
 dependency cycle (§31).
 
 ```text

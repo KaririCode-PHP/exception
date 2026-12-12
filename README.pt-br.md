@@ -50,7 +50,7 @@ Depende só do PHP 8.4 e do `kariricode/contract`, então qualquer componente po
 ## Requisitos
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1
 
 ## Instalação
 

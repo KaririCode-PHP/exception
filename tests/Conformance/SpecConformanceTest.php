@@ -323,7 +323,7 @@ final class SpecConformanceTest extends TestCase
         /** @var array{require: array<string, string>} $composer */
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.14'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
+        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.14.1'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
     }
 
     #[Test]
