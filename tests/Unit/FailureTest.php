@@ -221,7 +221,7 @@ final class FailureTest extends TestCase
     public function anInvalidResultBecomesAValidationFailureWithEveryError(): void
     {
         $errors = [self::error('email', 'required', 'The email is required.'), self::error('age', 'min', 'The age must be at least 18.')];
-        $failure = Failure::invalid(self::result($errors));
+        $failure = Failure::invalid(self::validationResult($errors));
 
         self::assertSame(Category::Validation, $failure->category);
         self::assertSame('The request content is invalid.', $failure->message);
@@ -238,7 +238,7 @@ final class FailureTest extends TestCase
         $this->expectExceptionCode(1505);
         $this->expectExceptionMessage('[EX_1505] A validation failure is built from a result that is not valid; this one has no error.');
 
-        Failure::invalid(self::result([]));
+        Failure::invalid(self::validationResult([]));
     }
 
     #[Test]
@@ -275,7 +275,7 @@ final class FailureTest extends TestCase
     /**
      * @param list<ValidationError> $errors
      */
-    private static function result(array $errors): ValidationResult
+    private static function validationResult(array $errors): ValidationResult
     {
         return new readonly class ($errors) implements ValidationResult {
             public bool $isValid;
