@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
-## [2.1.0] — unreleased
+## [2.1.0] — 2026-12-12
 
 Adds the classification of the protocol-agnostic error model
 (KaririCode Specification ADR-001) and the bases of the five families
