@@ -323,14 +323,14 @@ As três exceções estendem `ConfigurationException`: uma tabela de códigos qu
 
 ## Conformidade
 
+Esta revisão declara a KaririCode Specification 4.6.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade, medido na execução de CI da revisão, é o [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality).
+
 | Padrão | Declarado no `composer.json` |
 |---|---|
-| KaririCode Specification | 4.5.0 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, nível 1 |
 | OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
 | Códigos de erro | EX 1500–1599 |
-
-Os gates e os resultados mais recentes: [QD-V450-COMPLIANCE](docs/quality/QD-V450-COMPLIANCE.md).
 
 ## Compatibilidade
 
@@ -359,7 +359,7 @@ Na raiz do repositório:
 composer install            # só o kariricode/contract
 kcode init                  # instala o toolchain fixado em .kcode/
 composer check              # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
-kcode spec:check            # a configuração que a KaririCode Specification 4.5.0 pede
+kcode spec:check            # a configuração que a KaririCode Specification 4.6.0 pede
 kcode docs:examples:run     # todos os exemplos PHP dos READMEs, de docs/ e dos docblocks
 composer security           # auditoria do runtime e do toolchain, busca de segredos
 composer sbom               # SBOM CycloneDX 1.5
