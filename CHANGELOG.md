@@ -4,6 +4,22 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.2] — 2026-12-16
+
+Registry and documentation only; the code is the same as in 2.1.0.
+
+### Changed
+
+- Registry: kariricode/openapi 1.0.0 (OA_3800–OA_3843) is tagged, so its
+  block moves from claimed to released, and its row lists the codes it
+  throws by area.
+- The README's license line follows the ecosystem standard.
+
+### Added
+
+- Registry: kariricode/email claims 3900–3999 under MAIL, before its first
+  release (rule 3). The free blocks start at 4100.
+
 ## [2.1.1] — 2026-12-16
 
 Registry and documentation only; the code is the same as in 2.1.0.
@@ -263,6 +279,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.2
 [2.1.1]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.1
 [2.1.0]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.0
 [2.0.6]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.6
