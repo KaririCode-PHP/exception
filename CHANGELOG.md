@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.3] — 2026-12-16
+
+Registry only; the code is the same as in 2.1.0.
+
+### Changed
+
+- Registry: kariricode/email 1.0.0 (MAIL_3900–MAIL_3975) is tagged, so its
+  block moves from claimed to released, and its row lists the codes it
+  throws by area.
+
+### Added
+
+- Registry: kariricode/webhook claims 4100–4199 under WH, before its first
+  release (rule 3). The free blocks start at 4200.
+
 ## [2.1.2] — 2026-12-16
 
 Registry and documentation only; the code is the same as in 2.1.0.
@@ -279,6 +294,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.3]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.3
 [2.1.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.2
 [2.1.1]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.1
 [2.1.0]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.0
