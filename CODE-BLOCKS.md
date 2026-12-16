@@ -66,6 +66,7 @@ imported; **reserved**: kept free on purpose.
 | 4000–4099 | QU | kariricode/queue | released | 4.0.0 (QU_4001–QU_4043): configuration 4000–4009, drivers 4010–4019, jobs and dispatch input 4020–4029, workers 4030–4039, serialization 4040–4049; 4.1.0 throws the same codes |
 | 4100–4199 | WH | kariricode/webhook | released | 1.0.0 (WH_4100–WH_4182): a message and its request 4100–4105, the configuration 4120–4128, verification 4140–4145, the HTTP exchange 4160–4167, the endpoint's answer 4180–4182 |
 | 4200–4299 | NT | kariricode/notification | released | 1.0.0 (NT_4200–NT_4222): a notification and its recipient 4200–4203, the notifier's channels 4220–4222 |
+| 4300–4399 | QF | kariricode/query-filter | claimed | 1.0.0: a query the policy refuses (filter, sort and page), a policy or a compiler set up wrong |
 | 5000–5099 | RO | kariricode/router | released | 4.1.0 (RO_5000–RO_5052), on the family bases of this package; 4.2.0 adds RO_5007–RO_5008 (constraints, router ADR-004 and ADR-005); moved from 5100–5159, codes shift by −100 (router ADR-007) |
 | 5100–5199 | DF | kariricode/dataflow | released | 6.0.0 (DF_5100–DF_5139) |
 | 5200–5399 | ORM | kariricode/orm | released | 5.0.0 (ORM_5201–ORM_5361): mapping 5201–5210 and 5341–5351, hydration 5211–5215, statements and query definitions 5221–5229 and 5331, cursors 5230, transactions and locks 5231–5236, entities not found 5241–5242, soft delete 5251–5253, read-only entities 5261, tenancy 5271–5272, connections 5281, migrations 5291–5297, specifications 5301–5302, repositories 5311–5312, flush listeners 5321, service bindings 5361; on the family bases of this package; 9000–9499, used up to 4.8.0, retired in 4.8.1 |
@@ -92,7 +93,7 @@ imported; **reserved**: kept free on purpose.
 | 9400–9499 | RT | kariricode/runtime | released | 4.0.5 (RT_9400–RT_9430), on the family bases of this package; moved from 9100–9199 by +300 before release (runtime ADR-008) |
 | 9500–9999 | PS | kariricode/parser | released | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
 
-Free blocks of 100 or more codes: 4300–4999, 5400–5999, 6500–6999,
+Free blocks of 100 or more codes: 4400–4999, 5400–5999, 6500–6999,
 7500–8099.
 
 ## Collisions
