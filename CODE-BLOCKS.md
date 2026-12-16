@@ -62,8 +62,9 @@ imported; **reserved**: kept free on purpose.
 | 3600–3699 | NRM | kariricode/normalizer | released | 3.2.0 (NRM_3601–NRM_3640): rules, definitions and attribute arguments 3600–3619, container bindings 3620–3629, properties and attributes 3630–3639, the integrations 3640–3649; earlier code on main threw uncoded exceptions |
 | 3700–3799 | MAP | kariricode/mapper | released | 3.1.0 (MAP_3701–MAP_3740): rule definitions, field maps and the registry 3700–3719, container bindings 3720–3729, properties and #[Map] declarations 3730–3739, the integrations 3740–3749; the 3.1 tarball threw uncoded exceptions |
 | 3800–3899 | OA | kariricode/openapi | released | 1.0.0 (OA_3800–OA_3843): the model 3800–3810, the document 3820–3828, schema generation 3840–3843 |
-| 3900–3999 | MAIL | kariricode/email | claimed | 1.0.0: messages and addresses, transport settings, the SMTP dialog, delivery |
+| 3900–3999 | MAIL | kariricode/email | released | 1.0.0 (MAIL_3900–MAIL_3975): the message and its parts 3900–3913, the settings of a transport 3920–3929, the SMTP dialog 3930–3933, the connection 3940–3944, the outcome of a delivery 3950–3975 |
 | 4000–4099 | QU | kariricode/queue | released | 4.0.0 (QU_4001–QU_4043): configuration 4000–4009, drivers 4010–4019, jobs and dispatch input 4020–4029, workers 4030–4039, serialization 4040–4049; 4.1.0 throws the same codes |
+| 4100–4199 | WH | kariricode/webhook | claimed | 1.0.0: messages, secrets and signatures, endpoints and the address guard, the HTTP exchange, delivery outcomes |
 | 5000–5099 | RO | kariricode/router | released | 4.1.0 (RO_5000–RO_5052), on the family bases of this package; 4.2.0 adds RO_5007–RO_5008 (constraints, router ADR-004 and ADR-005); moved from 5100–5159, codes shift by −100 (router ADR-007) |
 | 5100–5199 | DF | kariricode/dataflow | released | 6.0.0 (DF_5100–DF_5139) |
 | 5200–5399 | ORM | kariricode/orm | released | 5.0.0 (ORM_5201–ORM_5361): mapping 5201–5210 and 5341–5351, hydration 5211–5215, statements and query definitions 5221–5229 and 5331, cursors 5230, transactions and locks 5231–5236, entities not found 5241–5242, soft delete 5251–5253, read-only entities 5261, tenancy 5271–5272, connections 5281, migrations 5291–5297, specifications 5301–5302, repositories 5311–5312, flush listeners 5321, service bindings 5361; on the family bases of this package; 9000–9499, used up to 4.8.0, retired in 4.8.1 |
@@ -90,7 +91,7 @@ imported; **reserved**: kept free on purpose.
 | 9400–9499 | RT | kariricode/runtime | released | 4.0.5 (RT_9400–RT_9430), on the family bases of this package; moved from 9100–9199 by +300 before release (runtime ADR-008) |
 | 9500–9999 | PS | kariricode/parser | released | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
 
-Free blocks of 100 or more codes: 4100–4999, 5400–5999, 6500–6999,
+Free blocks of 100 or more codes: 4200–4999, 5400–5999, 6500–6999,
 7500–8099.
 
 ## Collisions
