@@ -4,6 +4,26 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] — 2026-12-16
+
+Registry and documentation only; the code is the same as in 2.1.0.
+
+### Changed
+
+- Registry: queue 4.0.0 (QU_4001–QU_4043) and rate-limiter 4.0.0
+  (RL_8300–RL_8337) are tagged, so their blocks move from claimed to
+  released, and their rows list the codes they throw by area. The QU prefix
+  is no longer proposed.
+- The README declares KaririCode Specification 4.6.0 and links its quality
+  record; Composer gains the `perf-audit` script and `devkit.php` the
+  `kariricode` quality profile.
+
+### Added
+
+- Registry: kariricode/openapi claims 3800–3899 under OA, before its first
+  release (rule 3). The free blocks start at 3900.
+- The link references of 2.0.5, 2.0.6 and 2.1.0 at the end of this file.
+
 ## [2.1.0] — 2026-12-12
 
 Adds the classification of the protocol-agnostic error model
@@ -243,6 +263,10 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.1]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.1
+[2.1.0]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.0
+[2.0.6]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.6
+[2.0.5]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.5
 [2.0.4]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.4
 [2.0.3]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.3
 [2.0.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.0.2
