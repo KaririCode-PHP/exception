@@ -4,6 +4,19 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.5] — 2026-12-16
+
+Registry only; the code is the same as in 2.1.0.
+
+### Changed
+
+- Registry: kariricode/notification 1.0.0 (NT_4200–NT_4222) is tagged, so
+  its block moves from claimed to released, and its row lists the codes it
+  throws by area.
+- Registry: kariricode/nosql 4.1.0 releases the Document family in the
+  range its row kept for it, NS_6220–NS_6228 (MongoDB); the Search family
+  stays kept.
+
 ## [2.1.4] — 2026-12-16
 
 Registry only; the code is the same as in 2.1.0.
@@ -309,6 +322,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.5]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.5
 [2.1.4]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.4
 [2.1.3]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.3
 [2.1.2]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.2
