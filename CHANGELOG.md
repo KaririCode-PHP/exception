@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.8] — 2026-12-16
+
+Registry only; the code is the same as in 2.1.0.
+
+### Changed
+
+- Registry: kariricode/query-filter 1.0.0 (QF_4300–QF_4371) is tagged, so
+  its block moves from claimed to released, and its row lists the codes it
+  throws by area.
+
+### Added
+
+- Registry: kariricode/hateoas claims 4400–4499 under HA, before its first
+  release (rule 3). The free blocks start at 4500.
+
 ## [2.1.7] — 2026-12-16
 
 Registry only; the code is the same as in 2.1.0.
@@ -341,6 +356,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.8]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.8
 [2.1.7]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.7
 [2.1.6]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.6
 [2.1.5]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.5
