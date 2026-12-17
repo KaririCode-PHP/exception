@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.10] — 2026-12-16
+
+Registry only; the code is the same as in 2.1.9.
+
+### Added
+
+- Registry: kariricode/rest-api claims 4500–4599 under REST, before its
+  first release (rule 3). The free blocks start at 4600.
+
 ## [2.1.9] — 2026-12-16
 
 ### Changed
@@ -373,6 +382,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.10]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.10
 [2.1.9]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.9
 [2.1.8]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.8
 [2.1.7]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.7
