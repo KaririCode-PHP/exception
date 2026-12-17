@@ -85,9 +85,9 @@ trait CarriesErrorCode
         $this->errorCode = $errorCode;
 
         parent::__construct(
-            self::neutralise("[{$prefix}_{$code}] {$message}"),
-            is_int($code) ? $code : 0,
-            $previous,
+            message: self::neutralise("[{$prefix}_{$code}] {$message}"),
+            code: is_int($code) ? $code : 0,
+            previous: $previous,
         );
 
         $this->pointAtCaller();
