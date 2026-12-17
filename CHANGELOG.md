@@ -4,6 +4,18 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.13] — 2026-12-17
+
+Registry only; the code is the same as in 2.1.12.
+
+### Added
+
+- Registry: kariricode/saml claims 4800–4899 under SAML, before its first
+  release (rule 3). Its codes are laid out by area: a message the service
+  provider cannot read, signatures and encryption, the rules of the Web
+  Browser SSO profile and of logout, a setting of the package. 4800–4899
+  is the lowest free block that holds them; the free blocks start at 4900.
+
 ## [2.1.12] — 2026-12-17
 
 Tests only; the code is the same as in 2.1.11.
