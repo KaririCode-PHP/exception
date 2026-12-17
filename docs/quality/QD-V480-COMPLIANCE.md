@@ -1,10 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/exception
 
 Quality record against KaririCode Specification 4.8.0 (§29.4), written from
-measured runs: a local run of the pull request at `8e494c8fdab7069fe9728fe042eac4fffabbcdde`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 built from the devkit commit
-`825cd231e48e23a46873372f4e3b90632eb77d6c` that its v1.9.0 tag names, and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before the release.
+measured runs: the CI run of `main` at `4a67e1e325880b22139f491775b3b3a18b3e4894`
+(2026-12-17), [run 50110847377](https://github.com/KaririCode-PHP/exception/actions/runs/50110847377), on PHP 8.4.29 with KaririCode Devkit
+1.9.0, which CI builds from the devkit commit `825cd231e48e23a46873372f4e3b90632eb77d6c`
+that its v1.9.0 tag names (no release PHAR was published yet), and the tools locked in
+`devkit.lock`. The component version is 2.2.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -43,7 +44,7 @@ override (E-077), and `perf:audit` reports none of `KC-PERF-001` to
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on each pull request
-(the local run). The tests also run on
+([run 50110847377](https://github.com/KaririCode-PHP/exception/actions/runs/50110847377)). The tests also run on
 PHP 8.5 with the lowest dependencies, and the dependency review of the same run
 found no vulnerable package in the changes of `composer.lock`
 (`kariricode/contract` 2.14.1, `psr/container` 2.0.2).
