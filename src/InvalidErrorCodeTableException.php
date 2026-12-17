@@ -61,6 +61,14 @@ namespace KaririCode\Exception;
  */
 final class InvalidErrorCodeTableException extends ConfigurationException
 {
+    /**
+     * @deprecated 2.2.0 Private in 3.0.0: build it through its named constructors (Specification 4.8.0 §8.4; ADR-006).
+     */
+    public function __construct(ErrorCode $errorCode, string $message, ?\Throwable $previous = null)
+    {
+        parent::__construct(errorCode: $errorCode, message: $message, previous: $previous);
+    }
+
     public static function notAnErrorCode(): self
     {
         return new self(

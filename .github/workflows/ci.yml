@@ -1,8 +1,8 @@
-# KaririCode Specification 4.6 gates (§13.3, §17.3, §29.1, §32) through
+# KaririCode Specification 4.8 gates (§13.3, §17.3, §29.1, §32) through
 # KaririCode Devkit with the root configs (ADR-003). Actions are pinned by
-# commit SHA, with the release they resolve to in a comment; kcode is pinned by
-# version and SHA-256, and devkit.lock pins the tools it installs. Devkit 1.8.0
-# holds the package to Specification 4.6.0 and runs `kcode perf:audit`.
+# commit SHA, with the release they resolve to in a comment; kcode is built from
+# a pinned devkit commit, and devkit.lock pins the tools it installs. Devkit 1.9.0
+# holds the package to Specification 4.8.0 and runs `kcode perf:audit`.
 name: CI
 
 on:
@@ -19,8 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KCODE_VERSION: 1.8.0
-  KCODE_SHA256: ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d
+  KCODE_VERSION: 1.9.0
+  # Devkit 1.9.0 has no release PHAR yet: CI builds it from the commit of
+  # main that its signed v1.9.0 tag names, checked by hash and by version.
+  KCODE_REVISION: 825cd231e48e23a46873372f4e3b90632eb77d6c
 
 jobs:
   gates:
@@ -46,11 +48,15 @@ jobs:
       - name: Install the package (kariricode/contract only)
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
 
-      - name: Install kcode ${{ env.KCODE_VERSION }}, checksum verified
+      - name: Build kcode ${{ env.KCODE_VERSION }} from devkit ${{ env.KCODE_REVISION }}
         run: |
-          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo kcode.phar "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
-          echo "${KCODE_SHA256}  kcode.phar" | sha256sum -c -
-          sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+          git init -q "$RUNNER_TEMP/devkit"
+          git -C "$RUNNER_TEMP/devkit" fetch -q --depth=1 https://github.com/KaririCode-PHP/devkit.git "$KCODE_REVISION"
+          git -C "$RUNNER_TEMP/devkit" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/devkit" rev-parse HEAD)" = "$KCODE_REVISION"
+          php -d phar.readonly=0 "$RUNNER_TEMP/devkit/bin/build-phar.php"
+          test "$(php "$RUNNER_TEMP/devkit/build/kcode.phar" --version | sed -E 's/\x1b\[[0-9;]*m//g')" = "KaririCode Devkit $KCODE_VERSION"
+          sudo install -m 0755 "$RUNNER_TEMP/devkit/build/kcode.phar" /usr/local/bin/kcode
 
       - name: Install the toolchain pinned in devkit.php
         run: kcode init
@@ -96,11 +102,15 @@ jobs:
       - name: Resolve the lowest versions the constraints allow
         run: composer update --prefer-lowest --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
 
-      - name: Install kcode ${{ env.KCODE_VERSION }}, checksum verified
+      - name: Build kcode ${{ env.KCODE_VERSION }} from devkit ${{ env.KCODE_REVISION }}
         run: |
-          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo kcode.phar "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
-          echo "${KCODE_SHA256}  kcode.phar" | sha256sum -c -
-          sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+          git init -q "$RUNNER_TEMP/devkit"
+          git -C "$RUNNER_TEMP/devkit" fetch -q --depth=1 https://github.com/KaririCode-PHP/devkit.git "$KCODE_REVISION"
+          git -C "$RUNNER_TEMP/devkit" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/devkit" rev-parse HEAD)" = "$KCODE_REVISION"
+          php -d phar.readonly=0 "$RUNNER_TEMP/devkit/bin/build-phar.php"
+          test "$(php "$RUNNER_TEMP/devkit/build/kcode.phar" --version | sed -E 's/\x1b\[[0-9;]*m//g')" = "KaririCode Devkit $KCODE_VERSION"
+          sudo install -m 0755 "$RUNNER_TEMP/devkit/build/kcode.phar" /usr/local/bin/kcode
 
       - name: Install the toolchain pinned in devkit.php
         run: kcode init

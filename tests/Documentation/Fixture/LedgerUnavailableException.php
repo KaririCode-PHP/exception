@@ -7,8 +7,13 @@ use KaririCode\Exception\RuntimeException;
 /** The README's Runtime failure: the ledger store cannot be reached. */
 final class LedgerUnavailableException extends RuntimeException
 {
+    private function __construct(string $rule, \Throwable $previous)
+    {
+        parent::__construct(errorCode: InvoiceCode::LedgerUnreachable, message: $rule, previous: $previous);
+    }
+
     public static function unreachable(\Throwable $previous): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+        return new self('The ledger store is unreachable.', $previous);
     }
 }

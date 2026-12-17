@@ -4,6 +4,45 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-17
+
+The package declares KaririCode Specification 4.8.0 and teaches the shape
+its §8.4 gives a failure class. No type is added or removed.
+
+### Deprecated
+
+- The public constructors of `InvalidCodeBlockException`,
+  `InvalidErrorCodeTableException` and `InvalidFailureException`, inherited
+  from `ConfigurationException`: each class now declares it with
+  `@deprecated 2.2.0 Private in 3.0.0`. 3.0.0 makes them private and gives
+  each of the codes EX_1501 to EX_1506 its own class, with the same values
+  ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+  **Upgrade note:** build them through their named constructors; nothing
+  in the package builds them otherwise.
+
+### Changed
+
+- SPEC-001 §4 and the README show the shape of a failure class of
+  Specification 4.8.0 §8.4: a private constructor that fixes the code, a
+  fixed text per named constructor, typed data for a handler, the exception
+  built where it is thrown. The documentation fixtures follow it.
+- `extra.kariricode.spec` is 4.8.0; the README carries the Spec badge.
+- CI builds kcode 1.9.0 from the devkit commit its signed `v1.9.0` tag
+  names (`825cd23`), checking the hash and the version, until the release
+  publishes the PHAR. The README installs 1.9.0 from the release.
+- `theTestsHoldOnlyTheSuitesAndWhatTheyShare` was `testsHold…`, a name
+  PHPUnit read as prefixed.
+
+### Added
+
+- Conformance (Specification 4.8.0 §29.2): a constructor private or
+  deprecated for 3.0.0; one code per class, the two classes of ADR-006
+  listed with their codes; no named constructor that takes its text; no
+  method outside an exception that returns one; no name that contradicts
+  its declaration (§18, E-089); and `tests/Conformance/TestNamesTest.php`
+  for the test names of §19.8.
+- ADR-006 and `docs/quality/QD-V480-COMPLIANCE.md`.
+
 ## [2.1.14] — 2026-12-17
 
 Registry only; the code is the same as in 2.1.13.
