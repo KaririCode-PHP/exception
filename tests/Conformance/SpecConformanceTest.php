@@ -493,7 +493,7 @@ final class SpecConformanceTest extends TestCase
         self::assertArrayNotHasKey('arfa', $extra, 'errata E-044: nothing reads a declaration beside extra.kariricode');
         self::assertArrayNotHasKey('asvs', $extra, 'errata E-044');
         self::assertSame([
-            'spec' => '4.8.0',
+            'spec' => '4.8.1',
             'arfa' => ['version' => '1.3', 'level' => 1],
             'asvs' => ['version' => '5.0', 'level' => 1],
             'error-code-range' => 'EX 1500–1599',

@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.0)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Base classes for the exception families of kariricode/contract, with registered error codes and log-safe messages.
 
@@ -345,11 +345,11 @@ Build them through their named constructors: their public constructors are depre
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 ([requirement map](SECURITY.md#asvs-50)) |
 | Error codes | EX 1500–1599 |
@@ -380,7 +380,7 @@ From the repository root:
 composer install            # kariricode/contract only
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, complexity, both suites, mutation
-kcode spec:check            # the configuration KaririCode Specification 4.8.0 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.8.1 asks for
 kcode docs:examples:run     # every PHP example of the READMEs, docs/ and the docblocks
 composer security           # audit of the runtime and the toolchain, secret scan
 composer sbom               # CycloneDX 1.5 SBOM
