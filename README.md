@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.0)
 
 Base classes for the exception families of kariricode/contract, with registered error codes and log-safe messages.
 
@@ -92,7 +93,7 @@ The examples use 7200–7299, the block the registry reserves for documentation.
 
 ### One final class per failure
 
-Extend the base of the right family and build the exception with named constructors. The text states the rule that was broken; it never repeats the rejected value (errata E-047).
+Extend the base of the right family. The constructor is private and fixes the code, so only the named constructors build the exception; each states one rule the failure breaks, in a fixed text that never repeats the rejected value (errata E-047). What a handler needs is a typed property, never a value parsed back out of the message (Specification 4.8.0 §8.4).
 
 ```php
 use KaririCode\Exception\NotFoundException;
@@ -101,28 +102,45 @@ use KaririCode\Exception\ValidationException;
 
 final class NegativeAmountException extends ValidationException
 {
+    private function __construct(string $rule)
+    {
+        parent::__construct(errorCode: InvoiceCode::AmountBelowZero, message: $rule);
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self('An invoice amount cannot be negative.');
     }
 }
 
 final class InvoiceNotFoundException extends NotFoundException
 {
+    private function __construct(string $rule)
+    {
+        parent::__construct(errorCode: InvoiceCode::InvoiceMissing, message: $rule);
+    }
+
     public static function forNumber(): self
     {
-        return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+        return new self('No invoice has that number.');
     }
 }
 
 final class LedgerUnavailableException extends RuntimeException
 {
+    private function __construct(string $rule, \Throwable $previous)
+    {
+        parent::__construct(errorCode: InvoiceCode::LedgerUnreachable, message: $rule, previous: $previous);
+    }
+
     public static function unreachable(\Throwable $previous): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+        return new self('The ledger store is unreachable.', $previous);
     }
 }
 ```
+
+Build it where it is thrown, `throw NegativeAmountException::belowZero();`: the exception reports the line that called the named constructor, and a helper that built it elsewhere would hide which failure it is.
 
 What one of them carries:
 
@@ -323,20 +341,22 @@ All three exceptions extend `ConfigurationException`: a broken code table, or an
 | EX_1505 | `InvalidFailureException` | `Failure::invalid()` gets a result that is valid |
 | EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
 
+Build them through their named constructors: their public constructors are deprecated since 2.2.0 and private in 3.0.0, where each code also gets its own class ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 ([requirement map](SECURITY.md#asvs-50)) |
 | Error codes | EX 1500–1599 |
 
 ## Compatibility
 
-Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out.
+Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Deprecated in 2.2.0, for 3.0.0: the public constructors of the three exceptions of the package ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
 
 ## Upgrading
 
@@ -349,10 +369,9 @@ The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://githu
 Install `kcode` once (PHP 8.4+), checking the release's SHA-256:
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.6.0/kcode.phar
-echo "2fde049d8798d5543fae4a3bea3b27b962d886578d68f8545a46049871d2d726  kcode.phar" | sha256sum -c -
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
 From the repository root:
@@ -361,7 +380,7 @@ From the repository root:
 composer install            # kariricode/contract only
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, complexity, both suites, mutation
-kcode spec:check            # the configuration KaririCode Specification 4.6.0 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.8.0 asks for
 kcode docs:examples:run     # every PHP example of the READMEs, docs/ and the docblocks
 composer security           # audit of the runtime and the toolchain, secret scan
 composer sbom               # CycloneDX 1.5 SBOM
@@ -371,7 +390,7 @@ The examples run after [`tests/Documentation/prelude.php`](tests/Documentation/p
 
 ## Documentation
 
-[docs/README.md](docs/README.md) indexes the specification, the four ADRs and the quality records. [CODE-BLOCKS.md](CODE-BLOCKS.md) is the ecosystem's registry of error-code blocks.
+[docs/README.md](docs/README.md) indexes the specification, the six ADRs and the quality records. [CODE-BLOCKS.md](CODE-BLOCKS.md) is the ecosystem's registry of error-code blocks.
 
 ## Security
 

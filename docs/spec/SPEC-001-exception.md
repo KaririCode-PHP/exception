@@ -153,21 +153,36 @@ identifiers PHP has validated, and never the rejected prefix or value.
    }
    ```
 
-3. One final class per failure, extending the family base, built by named
-   constructors whose text states the rule:
+3. One final class per failure, extending the family base (Specification
+   4.8.0 §8.4). The constructor is private and fixes the code; each public
+   static named constructor states one rule in a fixed text and takes no
+   part of it from its caller; what a handler needs is a typed `readonly`
+   property:
 
    ```php
    use KaririCode\Exception\RuntimeException;
 
    final class LedgerUnavailableException extends RuntimeException
    {
-       public static function unreachable(\Throwable $previous): self
+       private function __construct(string $rule, public readonly int $attempts, \Throwable $previous)
        {
-           return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+           parent::__construct(errorCode: InvoiceCode::LedgerUnreachable, message: $rule, previous: $previous);
+       }
+
+       public static function unreachable(int $attempts, \Throwable $previous): self
+       {
+           return new self('The ledger store is unreachable.', $attempts, $previous);
        }
    }
    ```
 
+   Build it where it is thrown (`throw LedgerUnavailableException::unreachable(3, $e);`):
+   the exception reports the line that called the named constructor (§2.1),
+   and a helper that built it elsewhere would report its own line for every
+   failure. A class that inherited the base's public constructor in an
+   earlier release declares it with `@deprecated <version> Private in <next
+   major>` in its next minor release and makes it private in the next major
+   (§32.3), as this package does in 2.2.0 (ADR-006).
 4. For a component-wide catch type, add a marker interface that extends
    `Contract\Exception\ExceptionInterface` and implement it on each class;
    an abstract component class would add a third level (§18).
