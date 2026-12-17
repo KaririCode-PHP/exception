@@ -4,6 +4,23 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.9] — 2026-12-16
+
+### Changed
+
+- Registry: kariricode/hateoas 1.0.0 (HA_4400–HA_4470) is tagged, so its
+  block moves from claimed to released, and its row lists the codes it
+  throws by area.
+
+### Fixed
+
+- Every method call, static call and `new` with three or more arguments
+  names them, as Specification 4.6.0 §30 asks: 15 calls, among them the
+  constructor every coded exception calls in `CarriesErrorCode`. No
+  behaviour changes.
+- `SpecConformanceTest` checks the rule over `src/`, with the PHP parser
+  the toolchain installs.
+
 ## [2.1.8] — 2026-12-16
 
 Registry only; the code is the same as in 2.1.0.
@@ -356,6 +373,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.9]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.9
 [2.1.8]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.8
 [2.1.7]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.7
 [2.1.6]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.6

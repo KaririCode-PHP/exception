@@ -64,6 +64,6 @@ abstract class ResourceExhaustedException extends \RuntimeException implements R
     public function __construct(ErrorCode $errorCode, string $message, ?int $retryAfterSeconds = null, ?Throwable $previous = null)
     {
         $this->retryAfterSeconds = $retryAfterSeconds === null ? null : max(1, $retryAfterSeconds);
-        $this->carry($errorCode, $message, $previous);
+        $this->carry(errorCode: $errorCode, message: $message, previous: $previous);
     }
 }

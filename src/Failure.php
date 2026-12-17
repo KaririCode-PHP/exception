@@ -87,12 +87,12 @@ final readonly class Failure
         $category = Category::of($error);
 
         return new self(
-            $category,
-            self::textFor($error, $category),
-            $category->isClientFault() ? self::codeOf($error->getMessage()) : null,
-            [],
-            self::delayOf($error),
-            $error,
+            category: $category,
+            message: self::textFor($error, $category),
+            code: $category->isClientFault() ? self::codeOf($error->getMessage()) : null,
+            violations: [],
+            retryAfterSeconds: self::delayOf($error),
+            cause: $error,
         );
     }
 
@@ -103,7 +103,7 @@ final readonly class Failure
             throw InvalidFailureException::fromValidResult();
         }
 
-        return new self(Category::Validation, self::genericText(Category::Validation), null, $result->errors, null, null);
+        return new self(category: Category::Validation, message: self::genericText(Category::Validation), code: null, violations: $result->errors, retryAfterSeconds: null, cause: null);
     }
 
     /** A ResourceExhausted failure that waits as long as the decision says. */
@@ -113,7 +113,7 @@ final readonly class Failure
             throw InvalidFailureException::fromAllowedDecision();
         }
 
-        return new self(Category::ResourceExhausted, self::genericText(Category::ResourceExhausted), null, [], max(1, $decision->retryAfter), null);
+        return new self(category: Category::ResourceExhausted, message: self::genericText(Category::ResourceExhausted), code: null, violations: [], retryAfterSeconds: max(1, $decision->retryAfter), cause: null);
     }
 
     private static function textFor(Throwable $error, Category $category): string

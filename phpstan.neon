@@ -9,9 +9,11 @@ parameters:
     paths:
         - src
         - tests
-    # The tests extend PHPUnit, which kcode installs into .kcode/ (ADR-003).
+    # The tests extend PHPUnit, and the conformance suite reads the sources
+    # with the PHP parser; kcode installs both into .kcode/ (ADR-003).
     scanDirectories:
         - .kcode/vendor/phpunit/phpunit/src
+        - .kcode/vendor/nikic/php-parser/lib
     treatPhpDocTypesAsCertain: false
     cognitive_complexity:
         function: 15
