@@ -1,6 +1,6 @@
 # kariricode/exception — Documentation
 
-Index of the design records for version 2.2.0. The specification states
+Index of the design records for version 2.2.1. The specification states
 what the package contains and promises, the ADRs state why, and the quality
 record states what has been verified.
 
@@ -13,7 +13,7 @@ record states what has been verified.
 | [ADR-004](adr/ADR-004-compatibility-promise.md) | Decision | every public type is `@api`; what the version number promises and what it leaves out |
 | [ADR-005](adr/ADR-005-failure-classification.md) | Decision | five more family bases; `Category` and `Failure`, one classification for every protocol edge (Specification ADR-001); fail closed; PSR-11 lookups are faults of the server |
 | [ADR-006](adr/ADR-006-the-shape-of-a-failure-class.md) | Decision | the shape of §8.4 in Specification 4.8.0: private constructors deprecated in 2.2.0 and private in 3.0.0, one code per class in 3.0.0, the guidance components copy |
-| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gate results against Spec 4.8.0, measured in CI |
+| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gate results against Spec 4.8.1, measured in CI |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Quality record | gate results against Spec 4.6.0, measured in CI |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gate results against Spec 4.5.0, the examples run, the tiers |
 | [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) | Quality record | gate results against Spec V4.3.3, for 2.0.0 |
