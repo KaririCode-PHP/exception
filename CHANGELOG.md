@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.11] — 2026-12-16
+
+Registry only; the code is the same as in 2.1.10.
+
+### Added
+
+- Registry: kariricode/redis claims 4600–4799 under RD, before its first
+  release (rule 3). Its codes are laid out by area over 200 numbers, and
+  4600–4799 is the lowest free block that holds them, since
+  kariricode/rest-api took 4500–4599. The free blocks start at 4800.
+
 ## [2.1.10] — 2026-12-16
 
 Registry only; the code is the same as in 2.1.9.
@@ -382,6 +393,7 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.11]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.11
 [2.1.10]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.10
 [2.1.9]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.9
 [2.1.8]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.8
