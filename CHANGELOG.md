@@ -4,6 +4,18 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.14] — 2026-12-17
+
+Registry only; the code is the same as in 2.1.13.
+
+### Added
+
+- Registry: kariricode/calendar claims 4900–4999 under CAL, before its
+  first release (rule 3). Its codes are laid out by area: an iCalendar
+  stream the reader cannot read, a recurrence rule and its expansion, an
+  event, a period or a time zone, free/busy and scheduling, and a setting
+  of the package.
+
 ## [2.1.13] — 2026-12-17
 
 Registry only; the code is the same as in 2.1.12.
@@ -416,6 +428,9 @@ The 1.x line, up to 1.2.4, was published from
 `KaririCode-Framework/kariricode-exception`; see its tags and the git
 history. It stays installable with `^1.2`; 2.0.0 supersedes it.
 
+[2.1.14]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.14
+[2.1.13]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.13
+[2.1.12]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.12
 [2.1.11]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.11
 [2.1.10]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.10
 [2.1.9]: https://github.com/KaririCode-PHP/exception/releases/tag/v2.1.9
