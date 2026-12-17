@@ -71,6 +71,7 @@ imported; **reserved**: kept free on purpose.
 | 4500–4599 | REST | kariricode/rest-api | claimed | 1.0.0: a request the API cannot serve as sent (negotiation, content, preconditions), a precondition that does not hold, a setting of the package |
 | 4600–4799 | RD | kariricode/redis | claimed | 1.0.0: configuration 4600–4619, connections 4620–4649, the protocol 4650–4659, server error replies 4660–4699, cluster topology 4700–4729, Sentinel 4730–4749, credentials 4750–4759, commands refused before sending 4760–4779, the higher-level modules 4780–4799 (kariricode/redis SPEC-001 §9.1) |
 | 4800–4899 | SAML | kariricode/saml | claimed | 1.0.0: a message the service provider cannot read 4800–4819, signatures and encryption 4820–4849, the rules of the Web Browser SSO profile and of logout 4850–4879, a setting of the package 4880–4899 |
+| 4900–4999 | CAL | kariricode/calendar | claimed | 1.0.0: an iCalendar stream the reader cannot read 4900–4919, a recurrence rule and its expansion 4920–4939, an event, a period or a time zone 4940–4959, free/busy and scheduling 4960–4979, a setting of the package 4980–4999 |
 | 5000–5099 | RO | kariricode/router | released | 4.1.0 (RO_5000–RO_5052), on the family bases of this package; 4.2.0 adds RO_5007–RO_5008 (constraints, router ADR-004 and ADR-005); moved from 5100–5159, codes shift by −100 (router ADR-007) |
 | 5100–5199 | DF | kariricode/dataflow | released | 6.0.0 (DF_5100–DF_5139) |
 | 5200–5399 | ORM | kariricode/orm | released | 5.0.0 (ORM_5201–ORM_5361): mapping 5201–5210 and 5341–5351, hydration 5211–5215, statements and query definitions 5221–5229 and 5331, cursors 5230, transactions and locks 5231–5236, entities not found 5241–5242, soft delete 5251–5253, read-only entities 5261, tenancy 5271–5272, connections 5281, migrations 5291–5297, specifications 5301–5302, repositories 5311–5312, flush listeners 5321, service bindings 5361; on the family bases of this package; 9000–9499, used up to 4.8.0, retired in 4.8.1 |
@@ -97,8 +98,7 @@ imported; **reserved**: kept free on purpose.
 | 9400–9499 | RT | kariricode/runtime | released | 4.0.5 (RT_9400–RT_9430), on the family bases of this package; moved from 9100–9199 by +300 before release (runtime ADR-008) |
 | 9500–9999 | PS | kariricode/parser | released | 4.1.0: diagnostics of the lexer 9500–9599, syntax 9600–9699, binder 9700–9799, type checker 9800–9899, grammar 9900–9989; exceptions PS_9900 and PS_9990; moved from 9000–9999 by +500 before release (parser ADR-011) |
 
-Free blocks of 100 or more codes: 4900–4999, 5400–5999, 6500–6999,
-7500–8099.
+Free blocks of 100 or more codes: 5400–5999, 6500–6999, 7500–8099.
 
 ## Collisions
 
