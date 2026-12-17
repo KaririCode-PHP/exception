@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.12] — 2026-12-17
+
+Tests only; the code is the same as in 2.1.11.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of `src/`
+  and `tests/` to the project structure of the KaririCode Specification
+  (§31); the §30 rule moves out of `SpecConformanceTest` into
+  `NamedArgumentsTest.php`, where every package keeps it.
+
 ## [2.1.11] — 2026-12-16
 
 Registry only; the code is the same as in 2.1.10.
