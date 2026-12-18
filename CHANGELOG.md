@@ -4,6 +4,28 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.2.2] — 2026-12-18
+
+The registry of code blocks as it stands after the releases of
+Specification 4.8.1 across the ecosystem. The code is the same as in 2.2.1.
+
+### Changed
+
+- `CODE-BLOCKS.md` records the releases that gave each code its own final
+  class, or that it lists since 2.2.1: kariricode/grpc 6.0.0, websocket
+  6.0.0, query-filter 3.0.0 (with QF_4372), rest-api 2.0.0, cli 5.0.0,
+  queue 6.0.0, data-structure 2.0.0, openapi 3.0.0, console 6.0.0,
+  calendar 2.0.0, saml 2.0.0, notification 3.0.0, nosql 6.0.0, async
+  6.0.0, runtime 6.0.0 and framework 6.0.0 and 6.1.0; its rows name the
+  releases of Specification 4.8.1.
+
+### Added
+
+- Claims in `CODE-BLOCKS.md`: DS 5400–5499 for kariricode/data-structure;
+  FW_9370–FW_9371 and FW_9372–FW_9373 for kariricode/framework 6.2.0 and
+  6.3.0; IDEM 5500–5599 for kariricode/idempotency, before its first
+  release. The free blocks are 5600–5999, 6500–6999 and 7500–8099.
+
 ## [2.2.1] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.1, a patch of 4.8.0 that
