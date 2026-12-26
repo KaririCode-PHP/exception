@@ -87,6 +87,32 @@ final class CodeBlockRegistryTest extends TestCase
     }
 
     #[Test]
+    public function theAiPackagesKeepTheirAllocatedBlocks(): void
+    {
+        $registrations = self::rows();
+        $expected = [
+            'kariricode/mcp' => ['MCP', 5600, 5699],
+            'kariricode/ai-platform' => ['AIP', 5700, 5799],
+            'kariricode/ai-agent' => ['AIA', 5800, 5899],
+            'kariricode/ai-knowledge' => ['AIK', 5900, 5999],
+        ];
+
+        foreach ($expected as $package => [$prefix, $first, $last]) {
+            // Registry rule 2 permits the same package to hold additional
+            // non-overlapping blocks under its existing prefix.
+            $matching = array_values(array_filter(
+                $registrations,
+                static fn(array $row): bool => $row['package'] === $package
+                    && $row['prefix'] === $prefix
+                    && $row['first'] === $first
+                    && $row['last'] === $last,
+            ));
+            self::assertCount(1, $matching, $package);
+            self::assertContains($matching[0]['status'], ['claimed', 'released'], $package);
+        }
+    }
+
+    #[Test]
     public function thisPackageRowMatchesExceptionCode(): void
     {
         $table = new ErrorCodeTable(ExceptionCode::class);
