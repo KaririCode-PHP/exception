@@ -4,6 +4,18 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Reserve the four AI component code blocks in the registry: MCP 5600–5699,
+  AIP 5700–5799, AIA 5800–5899 and AIK 5900–5999. These are claims,
+  not evidence of released runtimes or allocated individual failures.
+- Conformance checks preserve the exact four package, prefix and range
+  assignments while permitting a verified release to change their status.
+
+No runtime API or dependency constraint changes.
+
 ## [2.2.2] — 2026-12-18
 
 The registry of code blocks as it stands after the releases of
