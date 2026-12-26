@@ -87,6 +87,25 @@ final class CodeBlockRegistryTest extends TestCase
     }
 
     #[Test]
+    public function theAiPackagesKeepTheirAllocatedBlocks(): void
+    {
+        $registrations = array_column(self::rows(), null, 'package');
+        $expected = [
+            'kariricode/mcp' => ['MCP', 5600, 5699],
+            'kariricode/ai-platform' => ['AIP', 5700, 5799],
+            'kariricode/ai-agent' => ['AIA', 5800, 5899],
+            'kariricode/ai-knowledge' => ['AIK', 5900, 5999],
+        ];
+
+        foreach ($expected as $package => [$prefix, $first, $last]) {
+            self::assertArrayHasKey($package, $registrations);
+            $row = $registrations[$package];
+            self::assertSame([$prefix, $first, $last], [$row['prefix'], $row['first'], $row['last']]);
+            self::assertContains($row['status'], ['claimed', 'released']);
+        }
+    }
+
+    #[Test]
     public function thisPackageRowMatchesExceptionCode(): void
     {
         $table = new ErrorCodeTable(ExceptionCode::class);
