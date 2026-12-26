@@ -14,6 +14,12 @@ follows [Semantic Versioning](https://semver.org/).
 - Conformance checks preserve the exact four package, prefix and range
   assignments while permitting a verified release to change their status.
 
+### Changed
+
+- Adopt the published, signed and attested DevKit 1.13.0 for development and CI,
+  with Specification 4.10.0 as the current normative authority. The verified
+  Specification 4.8.1 declaration and existing ARFA/ASVS levels are unchanged.
+
 No runtime API or dependency constraint changes.
 
 ## [2.2.2] — 2026-12-18
