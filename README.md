@@ -345,7 +345,7 @@ Build them through their named constructors: their public constructors are depre
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The historical quality record for the released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.0](https://github.com/KaririCode-PHP/specification/tree/2e04f0f1a913da6c5cb54253953eaa80fae3eb3e). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration or establish admission of this candidate.
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The historical quality record for the released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.1](https://github.com/KaririCode-PHP/specification/tree/365d2b1a5f37f0fce8b7a4ce09591a8107ae6b1e). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration or establish admission of this candidate.
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -366,7 +366,7 @@ Every public type is `@api`: within 2.x, a release does not remove or rename a t
 
 The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install the admitted [DevKit 1.13.0 release](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.13.0) (PHP 8.4+), following its [consumer verification procedure](https://github.com/KaririCode-PHP/devkit/blob/bc3bd674e5ec4aa685ead489cbe4174bf8d12015/docs/RELEASES.md#consumer-verification). Use the exact signed tag, source commit, PHAR digest and attestation bundle digest pinned in [CI](.github/workflows/ci.yml); verification of the tag signature and build attestation is required before installation. The CI [installer](tools/ci/install-admitted-devkit.sh) performs these checks with a pinned independent verifier.
+Install the admitted [DevKit 1.14.0 release](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), following its [consumer verification procedure](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Use the exact signed tag, source commit, PHAR digest and attestation bundle digest pinned in [CI](.github/workflows/ci.yml); verification of the tag signature and build attestation is required before installation. The CI [installer](tools/ci/install-admitted-devkit.sh) performs these checks with a pinned independent verifier.
 
 From the repository root:
 
@@ -374,7 +374,7 @@ From the repository root:
 composer install            # kariricode/contract only
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, complexity, both suites, mutation
-kcode spec:check            # check against embedded Specification 4.10.0; retained verification declaration is 4.8.1
+kcode spec:check            # check against embedded Specification 4.10.1; retained verification declaration is 4.8.1
 kcode docs:examples:run     # every PHP example of the READMEs, docs/ and the docblocks
 composer security           # audit of the runtime and the toolchain, secret scan
 composer sbom               # CycloneDX 1.5 SBOM

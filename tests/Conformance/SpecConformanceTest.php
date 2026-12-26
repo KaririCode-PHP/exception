@@ -189,23 +189,7 @@ final class SpecConformanceTest extends TestCase
         $found = [];
 
         foreach (self::types() as $type) {
-            foreach ($type->getProperties() as $property) {
-                if ($property->getDeclaringClass()->getName() !== $type->getName() || $property->getDeclaringClass()->isInternal()) {
-                    continue;
-                }
-
-                if ($property->isStatic()) {
-                    $found[] = $type->getName() . '::$' . $property->getName() . ': static state (§29.2)';
-                }
-
-                if ($property->isPublic() && !self::isWriteProtected($property)) {
-                    $found[] = $type->getName() . '::$' . $property->getName() . ': public and writable';
-                }
-
-                if ($property->isReadOnly() && $property->hasHooks()) {
-                    $found[] = $type->getName() . '::$' . $property->getName() . ': hook on a readonly property (E-040)';
-                }
-            }
+            $found = [...$found, ...self::stateViolations($type)];
         }
 
         foreach (self::traitProperties() as $name => $property) {
@@ -215,6 +199,36 @@ final class SpecConformanceTest extends TestCase
         }
 
         self::assertSame([], $found);
+    }
+
+    /**
+     * @param ReflectionClass<object> $type
+     *
+     * @return list<string>
+     */
+    private static function stateViolations(ReflectionClass $type): array
+    {
+        $found = [];
+
+        foreach ($type->getProperties() as $property) {
+            if ($property->getDeclaringClass()->getName() !== $type->getName() || $property->getDeclaringClass()->isInternal()) {
+                continue;
+            }
+
+            if ($property->isStatic()) {
+                $found[] = $type->getName() . '::$' . $property->getName() . ': static state (§29.2)';
+            }
+
+            if ($property->isPublic() && !self::isWriteProtected($property)) {
+                $found[] = $type->getName() . '::$' . $property->getName() . ': public and writable';
+            }
+
+            if ($property->isReadOnly() && $property->hasHooks()) {
+                $found[] = $type->getName() . '::$' . $property->getName() . ': hook on a readonly property (E-040)';
+            }
+        }
+
+        return $found;
     }
 
     #[Test]
