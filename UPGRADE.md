@@ -1,4 +1,40 @@
-# Upgrading from 1.x to 2.0
+# Upgrade guide
+
+## Upgrading from 2.x to 3.0
+
+3.0 implements the concrete-exception shape already approved in
+[ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md). All seven codes
+retain their numeric values, meaning, messages, and Configuration family.
+The abstract family bases, their constructor signatures, the ErrorCode
+interface, ErrorCodeTable/CodeBlock API, and Failure/Category API remain
+available. No new runtime dependency is added.
+
+1. Update the Composer constraint to `^3.0` once the signed release exists.
+2. Replace direct construction of the deprecated concrete exceptions with
+   the matching named constructor below, and replace old catch classes
+   with the exact new types or the correct Configuration contract family.
+3. Keep catching by family at a protocol edge. Do not infer the category
+   by a message string or class-name suffix.
+4. Run each consuming component's dependency, conformance and fail-closed
+   gates against the new release.
+
+| Code | 2.x concrete exception | 3.0 named constructor |
+|---|---|---|
+| EX_1500 | `InvalidCodeBlockException` | `InvalidCodeBlockException::invalidBounds()` |
+| EX_1501 | `InvalidErrorCodeTableException` | `NotAnErrorCodeException::notAnErrorCode()` |
+| EX_1502 | `InvalidErrorCodeTableException` | `InvalidErrorCodePrefixException::invalidPrefix()` |
+| EX_1503 | `InvalidErrorCodeTableException` | `ErrorCodeNotIntBackedException::notIntBacked()` |
+| EX_1504 | `InvalidErrorCodeTableException` | `ErrorCodeOutsideBlockException::codeOutsideBlock()` |
+| EX_1505 | `InvalidFailureException` | `ValidResultIsNoFailureException::fromValidResult()` |
+| EX_1506 | `InvalidFailureException` | `AllowedDecisionIsNoFailureException::fromAllowedDecision()` |
+
+The old multi-code classes are removed, not aliased. A catch that previously
+used InvalidErrorCodeTableException for all four errors may list the four
+new classes in a union catch; a general configuration boundary should catch
+the Configuration contract. The corresponding rule for InvalidFailureException
+is a union of the two new result/decision exception classes.
+
+## Upgrading from 1.x to 2.0
 
 2.0 is a different design, so there is no drop-in path. 1.x shipped final
 exceptions per domain; 2.0 ships abstract bases per `kariricode/contract`

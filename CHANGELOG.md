@@ -4,7 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
-## [2.2.3] — Unreleased candidate
+## [3.0.0] — Unreleased candidate
+
+### Breaking changes
+
+- Complete ADR-006: make the seven concrete exceptions' constructors
+  private, and split the two multi-code classes into one final class per
+  existing error code. Error-code enum values, families, messages and
+  abstract family constructor signatures are unchanged. See UPGRADE.md.
 
 ### Added
 
@@ -37,7 +44,8 @@ follows [Semantic Versioning](https://semver.org/).
 - Document owner-approved, risk-based vulnerability remediation targets
   and maintain private handling, escalation and review of exceptions.
 
-No public API signature or dependency constraint changes.
+No runtime dependency constraint changes. The approved concrete exception
+types and constructors are the only breaking public API changes.
 
 ## [2.2.2] — 2026-12-18
 

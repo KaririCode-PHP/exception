@@ -20,6 +20,7 @@ use KaririCode\Exception\ConflictException;
 use KaririCode\Exception\ContainerException;
 use KaririCode\Exception\DeadlineExceededException;
 use KaririCode\Exception\ErrorCode;
+use KaririCode\Exception\ExceptionCode;
 use KaririCode\Exception\NotFoundException;
 use KaririCode\Exception\PermissionDeniedException;
 use KaririCode\Exception\ProtocolException;
@@ -34,15 +35,10 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * KaririCode Specification 4.8.0 conformance of src/ (§29.2): every rule
- * runs over every type and must find nothing but the deviations of
- * SHAPE_DEVIATIONS. 2.0.0 started clean, and 2.0.5 added the tier of every
- * type (§32.3) and the runnable example of every @api type (§17.3).
- * Specification 4.7.0 then gave an exception class one code and a private
- * constructor (§8.4); the three exceptions of this package break that shape
- * in ways 2.x cannot change without breaking its promise, so 2.2.0
- * deprecates their public constructors and 3.0.0 removes the deviations
- * (ADR-006).
+ * KaririCode Specification §29.2 conformance of src/: every rule runs over
+ * every type. ADR-006's historical 2.x shape deviations are removed in 3.0.0.
+ * Every concrete exception fixes exactly one code and has a private
+ * constructor; the abstract family bases remain extension points.
  */
 #[CoversNothing]
 final class SpecConformanceTest extends TestCase
@@ -60,15 +56,6 @@ final class SpecConformanceTest extends TestCase
         Runtime::class,
         Unauthenticated::class,
         Validation::class,
-    ];
-
-    /**
-     * The codes of the exceptions that carry more than one, until 3.0.0
-     * gives each failure its own class (ADR-006).
-     */
-    private const array SHAPE_DEVIATIONS = [
-        'InvalidErrorCodeTableException' => ['CodeOutsideBlock', 'InvalidPrefix', 'NotAnErrorCode', 'NotIntBacked'],
-        'InvalidFailureException' => ['AllowedDecisionIsNoFailure', 'ValidResultIsNoFailure'],
     ];
 
     /** Specification 4.8.0 §18: the names that ask a question. */
@@ -107,7 +94,7 @@ final class SpecConformanceTest extends TestCase
         }
 
         self::assertSame([], $found);
-        self::assertCount(21, self::types(), 'src/ holds the 21 types of SPEC-001 §2');
+        self::assertCount(25, self::types(), 'src/ holds the 25 types of SPEC-001 §2');
     }
 
     #[Test]
@@ -302,14 +289,9 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    /**
-     * §8.4: the constructor of a failure is private and fixes its code. The
-     * three exceptions of this package inherited the public constructor of
-     * their base, which 2.x keeps for its callers: 2.2.0 declares it with
-     * the deprecation that names 3.0.0, where it becomes private.
-     */
+    /** §8.4: every concrete failure declares a private constructor. */
     #[Test]
-    public function aConstructorIsPrivateOrDeprecatedUntilTheNextMajor(): void
+    public function eachConcreteExceptionDeclaresAPrivateConstructor(): void
     {
         $checked = 0;
 
@@ -321,42 +303,35 @@ final class SpecConformanceTest extends TestCase
             $constructor = $type->getConstructor();
             self::assertNotNull($constructor, $type->getName());
             self::assertSame($type->getName(), $constructor->getDeclaringClass()->getName(), $type->getName() . ' declares its constructor');
-            self::assertTrue(
-                $constructor->isPrivate() || str_contains((string) $constructor->getDocComment(), '@deprecated 2.2.0 Private in 3.0.0'),
-                $type->getName() . ': a private constructor, or a public one deprecated for 3.0.0',
-            );
+            self::assertTrue($constructor->isPrivate(), $type->getName() . ': a private constructor');
             ++$checked;
         }
 
-        self::assertSame(3, $checked);
+        self::assertSame(count(ExceptionCode::cases()), $checked);
     }
 
-    /**
-     * §8.4: one class per failure, so one code per class. The two classes
-     * that carry several are listed in SHAPE_DEVIATIONS; a new one, or a
-     * listed one that changes, fails.
-     */
+    /** Each code has one concrete exception and each such constructor fixes its code. */
     #[Test]
     public function eachConcreteExceptionFixesOneCode(): void
     {
-        $several = [];
+        $assigned = [];
 
         foreach (self::types() as $type) {
             if (!$type->isSubclassOf(\Throwable::class) || $type->isAbstract()) {
                 continue;
             }
 
-            preg_match_all('/ExceptionCode::([A-Z][A-Za-z0-9]*)/', (string) file_get_contents((string) $type->getFileName()), $codes);
+            $source = (string) file_get_contents((string) $type->getFileName());
+            preg_match_all('/ExceptionCode::([A-Z][A-Za-z0-9]*)/', $source, $codes);
             $distinct = array_values(array_unique($codes[1]));
-            sort($distinct);
-            self::assertNotSame([], $distinct, $type->getName());
-
-            if (count($distinct) > 1) {
-                $several[$type->getShortName()] = $distinct;
-            }
+            self::assertCount(1, $distinct, $type->getName() . ': one fixed code');
+            $assigned[] = $distinct[0];
         }
 
-        self::assertSame(self::SHAPE_DEVIATIONS, $several);
+        $expected = array_map(static fn(ExceptionCode $code): string => $code->name, ExceptionCode::cases());
+        sort($assigned);
+        sort($expected);
+        self::assertSame($expected, $assigned);
     }
 
     /**

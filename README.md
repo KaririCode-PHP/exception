@@ -329,19 +329,19 @@ assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledge
 
 ## Errors
 
-All three exceptions extend `ConfigurationException`: a broken code table, or an edge that builds a failure from an outcome that is not one, is a set-up error found by tests.
+All seven exceptions extend `ConfigurationException`: a broken code table, or an edge that builds a failure from an outcome that is not one, is a set-up error found by tests.
 
 | Code | Exception | Thrown when |
 |---|---|---|
 | EX_1500 | `InvalidCodeBlockException` | a `CodeBlock` gets reversed bounds or bounds outside 1000–9999 |
-| EX_1501 | `InvalidErrorCodeTableException` | the class given to `ErrorCodeTable` is not an `ErrorCode` enum |
-| EX_1502 | `InvalidErrorCodeTableException` | the prefix does not have the registry's shape |
-| EX_1503 | `InvalidErrorCodeTableException` | the enum is not int-backed |
-| EX_1504 | `InvalidErrorCodeTableException` | a case lies outside the enum's own block |
-| EX_1505 | `InvalidFailureException` | `Failure::invalid()` gets a result that is valid |
-| EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
+| EX_1501 | `NotAnErrorCodeException` | the class given to `ErrorCodeTable` is not an `ErrorCode` enum |
+| EX_1502 | `InvalidErrorCodePrefixException` | the prefix does not have the registry's shape |
+| EX_1503 | `ErrorCodeNotIntBackedException` | the enum is not int-backed |
+| EX_1504 | `ErrorCodeOutsideBlockException` | a case lies outside the enum's own block |
+| EX_1505 | `ValidResultIsNoFailureException` | `Failure::invalid()` gets a result that is valid |
+| EX_1506 | `AllowedDecisionIsNoFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
 
-Build them through their named constructors: their public constructors are deprecated since 2.2.0 and private in 3.0.0, where each code also gets its own class ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+Build these seven exceptions through their named constructors: each has one fixed code and a private constructor in 3.0.0, implementing the transition approved in [ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md).
 
 ## Conformance
 
@@ -356,11 +356,11 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 ## Compatibility
 
-Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Deprecated in 2.2.0, for 3.0.0: the public constructors of the three exceptions of the package ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. The 3.0.0 candidate implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and the three-argument family constructor remain unchanged.
 
 ## Upgrading
 
-2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
+For the 2.x to 3.0 migration and exact catch/factory mapping, see [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). 2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
 
 ## Development
 

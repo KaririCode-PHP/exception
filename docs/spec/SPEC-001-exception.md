@@ -1,9 +1,9 @@
-# SPEC-001: kariricode/exception 2.1
+# SPEC-001: kariricode/exception 3.0
 
-- **Version:** 2.1.0
-- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0)
-- **Conformance:** KaririCode Specification V4.3.3, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1
-- **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain), ADR-005 (failure classification)
+- **Version:** 3.0.0 (candidate)
+- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0); 2026-12-27 (3.0.0 candidate)
+- **Conformance declaration:** KaririCode Specification 4.8.1, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1. Reviewed against signed Specification 4.10.3; admission of 3.0.0 remains pending.
+- **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain), ADR-005 (failure classification), ADR-006 (one class per code)
 
 ## 1. Purpose and position
 
@@ -27,7 +27,7 @@ dependency cycle (§31).
 
 ## 2. Public API
 
-Twenty-one types, all in `KaririCode\Exception`.
+Twenty-five types, all in `KaririCode\Exception`.
 
 | Type | Kind | Role |
 |---|---|---|
@@ -50,8 +50,14 @@ Twenty-one types, all in `KaririCode\Exception`.
 | `Failure` | final readonly class (2.1.0) | `category`, `message`, `code`, `violations`, `retryAfterSeconds`, `cause`; `of()`, `invalid()`, `rateLimited()` |
 | `ExceptionCode` | enum | this package's codes, EX 1500–1599 |
 | `InvalidCodeBlockException` | final class | EX_1500 |
-| `InvalidErrorCodeTableException` | final class | EX_1501–EX_1504 |
-| `InvalidFailureException` | final class (2.1.0) | EX_1505–EX_1506 |
+| `NotAnErrorCodeException` | final class (3.0.0) | EX_1501 |
+| `InvalidErrorCodePrefixException` | final class (3.0.0) | EX_1502 |
+| `ErrorCodeNotIntBackedException` | final class (3.0.0) | EX_1503 |
+| `ErrorCodeOutsideBlockException` | final class (3.0.0) | EX_1504 |
+| `ValidResultIsNoFailureException` | final class (3.0.0) | EX_1505 |
+| `AllowedDecisionIsNoFailureException` | final class (3.0.0) | EX_1506 |
+
+Concrete exceptions declare a private constructor fixing one code. The abstract family base constructors are extension points and remain unchanged.
 
 ### 2.1 Constructor of every family base
 
@@ -102,11 +108,11 @@ failure:
 
 | Rule | Exception | Code |
 |---|---|---|
-| `$enum` names an enum implementing `ErrorCode` | `InvalidErrorCodeTableException::notAnErrorCode()` | 1501 |
-| `prefix()` matches `\A[A-Z][A-Z0-9]{1,3}\z` | `::invalidPrefix()` | 1502 |
+| `$enum` names an enum implementing `ErrorCode` | `NotAnErrorCodeException::notAnErrorCode()` | 1501 |
+| `prefix()` matches `\A[A-Z][A-Z0-9]{1,3}\z` | `InvalidErrorCodePrefixException::invalidPrefix()` | 1502 |
 | `block()` is a valid block | `InvalidCodeBlockException::invalidBounds()` | 1500 |
-| every case value is an int | `::notIntBacked()` | 1503 |
-| every case value lies in `block()` | `::codeOutsideBlock()` | 1504 |
+| every case value is an int | `ErrorCodeNotIntBackedException::notIntBacked()` | 1503 |
+| every case value lies in `block()` | `ErrorCodeOutsideBlockException::codeOutsideBlock()` | 1504 |
 
 An enum without cases is valid. Messages name the enum and the case, both
 identifiers PHP has validated, and never the rejected prefix or value.
@@ -120,7 +126,7 @@ identifiers PHP has validated, and never the rejected prefix or value.
 | `Failure::$message` | a `ClientSafe` text, except for `Runtime`, `Configuration`, `ContainerFailure` and `Internal`; else the untagged message of `Validation`, `Protocol` and `NotFound` (the generic text when that is empty); else the generic text of the category |
 | `Failure::$code` | the `PREFIX_code` the message starts with, for a client fault; null otherwise |
 | `Failure::$retryAfterSeconds` | from `ResourceExhausted` or `Resilience\CallNotPermittedException`; from a denied `RateLimitDecision`, at least 1 |
-| `Failure::invalid()`, `Failure::rateLimited()` | throw `InvalidFailureException` (EX_1505, EX_1506) for a valid result or an allowed decision |
+| `Failure::invalid()`, `Failure::rateLimited()` | throw `ValidResultIsNoFailureException` (EX_1505) for a valid result or `AllowedDecisionIsNoFailureException` (EX_1506) for an allowed decision |
 
 A component implements exactly one exception family. When an invalid Throwable implements contradictory Runtime subfamilies, DeadlineExceeded (a server fault) takes precedence over Conflict and ResourceExhausted (client faults). A specific Runtime subfamily still takes precedence over Runtime itself because each subfamily extends Runtime. Valid single-family classifications, the existing public text policy and the protocol mappings remain unchanged.
 

@@ -21,7 +21,8 @@ use Throwable;
  *
  * Preconditions: of() takes any Throwable; invalid() takes a result that
  * is not valid and rateLimited() a decision that denied the call, and each
- * throws InvalidFailureException (EX_1505, EX_1506) otherwise. The text
+ * throws ValidResultIsNoFailureException or AllowedDecisionIsNoFailureException
+ * (EX_1505, EX_1506) otherwise. The text
  * follows decision 3 of Specification ADR-001: a ClientSafe text where the
  * category allows it; the exception's own message, without its
  * `[PREFIX_code]` tag, for Validation, Protocol and NotFound; a generic text
@@ -100,7 +101,7 @@ final readonly class Failure
     public static function invalid(ValidationResult $result): self
     {
         if ($result->isValid) {
-            throw InvalidFailureException::fromValidResult();
+            throw ValidResultIsNoFailureException::fromValidResult();
         }
 
         return new self(category: Category::Validation, message: self::genericText(Category::Validation), code: null, violations: $result->errors, retryAfterSeconds: null, cause: null);
@@ -110,7 +111,7 @@ final readonly class Failure
     public static function rateLimited(RateLimitDecision $decision): self
     {
         if ($decision->allowed) {
-            throw InvalidFailureException::fromAllowedDecision();
+            throw AllowedDecisionIsNoFailureException::fromAllowedDecision();
         }
 
         return new self(category: Category::ResourceExhausted, message: self::genericText(Category::ResourceExhausted), code: null, violations: [], retryAfterSeconds: max(1, $decision->retryAfter), cause: null);

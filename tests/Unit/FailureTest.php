@@ -15,6 +15,7 @@ use KaririCode\Contract\Resilience\CallNotPermittedException;
 use KaririCode\Contract\Resilience\RateLimitDecision;
 use KaririCode\Contract\Result\ValidationError;
 use KaririCode\Contract\Result\ValidationResult;
+use KaririCode\Exception\AllowedDecisionIsNoFailureException;
 use KaririCode\Exception\CarriesErrorCode;
 use KaririCode\Exception\Category;
 use KaririCode\Exception\ConfigurationException;
@@ -23,7 +24,6 @@ use KaririCode\Exception\ContainerException;
 use KaririCode\Exception\DeadlineExceededException;
 use KaririCode\Exception\ExceptionCode;
 use KaririCode\Exception\Failure;
-use KaririCode\Exception\InvalidFailureException;
 use KaririCode\Exception\NotFoundException;
 use KaririCode\Exception\PermissionDeniedException;
 use KaririCode\Exception\ProtocolException;
@@ -44,6 +44,7 @@ use KaririCode\Exception\Tests\Fixture\TenantSuspendedException;
 use KaririCode\Exception\Tests\Fixture\TokenRejectedException;
 use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
+use KaririCode\Exception\ValidResultIsNoFailureException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,7 +55,8 @@ use PHPUnit\Framework\TestCase;
 use Throwable;
 
 #[CoversClass(Failure::class)]
-#[CoversClass(InvalidFailureException::class)]
+#[CoversClass(AllowedDecisionIsNoFailureException::class)]
+#[CoversClass(ValidResultIsNoFailureException::class)]
 #[UsesClass(Category::class)]
 #[UsesClass(ExceptionCode::class)]
 #[UsesClass(ValidationException::class)]
@@ -307,7 +309,7 @@ final class FailureTest extends TestCase
     #[Group('fail-closed')]
     public function aValidResultIsNoFailure(): void
     {
-        $this->expectException(InvalidFailureException::class);
+        $this->expectException(ValidResultIsNoFailureException::class);
         $this->expectExceptionCode(1505);
         $this->expectExceptionMessage('[EX_1505] A validation failure is built from a result that is not valid; this one has no error.');
 
@@ -332,7 +334,7 @@ final class FailureTest extends TestCase
     #[Group('fail-closed')]
     public function anAllowedDecisionIsNoFailure(): void
     {
-        $this->expectException(InvalidFailureException::class);
+        $this->expectException(AllowedDecisionIsNoFailureException::class);
         $this->expectExceptionCode(1506);
         $this->expectExceptionMessage('[EX_1506] A rate-limit failure is built from a decision that denies the call; this one allows it.');
 

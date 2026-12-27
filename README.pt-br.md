@@ -309,17 +309,17 @@ assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledge
 
 ## Erros
 
-As três exceções estendem `ConfigurationException`: uma tabela de códigos quebrada, ou uma borda que monta uma falha a partir de algo que não é falha, é erro de configuração, encontrado pelos testes.
+As sete exceções estendem `ConfigurationException`: uma tabela de códigos quebrada, ou uma borda que monta uma falha a partir de algo que não é falha, é erro de configuração, encontrado pelos testes.
 
 | Código | Exceção | Lançada quando |
 |---|---|---|
 | EX_1500 | `InvalidCodeBlockException` | um `CodeBlock` recebe limites invertidos ou fora de 1000–9999 |
-| EX_1501 | `InvalidErrorCodeTableException` | a classe dada ao `ErrorCodeTable` não é um enum `ErrorCode` |
-| EX_1502 | `InvalidErrorCodeTableException` | o prefixo não tem o formato do registro |
-| EX_1503 | `InvalidErrorCodeTableException` | o enum não tem valores inteiros |
-| EX_1504 | `InvalidErrorCodeTableException` | um caso cai fora do bloco do próprio enum |
-| EX_1505 | `InvalidFailureException` | `Failure::invalid()` recebe um resultado válido |
-| EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` recebe uma decisão que permite a chamada |
+| EX_1501 | `NotAnErrorCodeException` | a classe dada ao `ErrorCodeTable` não é um enum `ErrorCode` |
+| EX_1502 | `InvalidErrorCodePrefixException` | o prefixo não tem o formato do registro |
+| EX_1503 | `ErrorCodeNotIntBackedException` | o enum não tem valores inteiros |
+| EX_1504 | `ErrorCodeOutsideBlockException` | um caso cai fora do bloco do próprio enum |
+| EX_1505 | `ValidResultIsNoFailureException` | `Failure::invalid()` recebe um resultado válido |
+| EX_1506 | `AllowedDecisionIsNoFailureException` | `Failure::rateLimited()` recebe uma decisão que permite a chamada |
 
 ## Conformidade
 
@@ -334,11 +334,11 @@ Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a 
 
 ## Compatibilidade
 
-Todo tipo público é `@api`: dentro da 2.x, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela.
+Todo tipo público é `@api`: dentro de uma linha major, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela.
 
 ## Atualização
 
-A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
+Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
 
 ## Desenvolvimento
 
