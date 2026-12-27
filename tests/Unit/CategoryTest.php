@@ -6,8 +6,11 @@ namespace KaririCode\Exception\Tests\Unit;
 
 use Closure;
 use KaririCode\Contract\Exception\Configuration;
+use KaririCode\Contract\Exception\Conflict;
+use KaririCode\Contract\Exception\DeadlineExceeded;
 use KaririCode\Contract\Exception\NotFound;
 use KaririCode\Contract\Exception\PermissionDenied;
+use KaririCode\Contract\Exception\ResourceExhausted;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Unauthenticated;
 use KaririCode\Contract\Exception\Validation;
@@ -121,6 +124,12 @@ final class CategoryTest extends TestCase
     {
         yield 'validation and configuration' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Validation, Configuration {}, Category::Configuration];
         yield 'validation and runtime' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Validation, Runtime {}, Category::Runtime];
+        yield 'conflict and deadline exceeded' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Conflict, DeadlineExceeded {}, Category::DeadlineExceeded];
+        yield 'resource exhausted and deadline exceeded' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements ResourceExhausted, DeadlineExceeded {
+            public ?int $retryAfterSeconds {
+                get => 7;
+            }
+        }, Category::DeadlineExceeded];
         yield 'not found and permission denied' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements NotFound, PermissionDenied {}, Category::PermissionDenied];
         yield 'permission denied and unauthenticated' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements PermissionDenied, Unauthenticated {}, Category::Unauthenticated];
     }

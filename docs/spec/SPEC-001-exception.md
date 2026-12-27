@@ -111,16 +111,18 @@ failure:
 An enum without cases is valid. Messages name the enum and the case, both
 identifiers PHP has validated, and never the rejected prefix or value.
 
-### 2.5 Classification (2.1.0)
+### 2.5 Classification (2.1.0, precedence corrected in 2.2.3)
 
 | Member | Semantics |
 |---|---|
-| `Category::of()` | reads types only, in this order, so a Throwable with two families fails closed: a PSR-11 `ContainerExceptionInterface` (by name) or `ContainerFailure`, `Configuration`, `Conflict`, `ResourceExhausted`, `DeadlineExceeded`, `Runtime`, `Unauthenticated`, `PermissionDenied`, `NotFound`, `Protocol`, `Validation`; anything else is `Internal` |
+| `Category::of()` | reads types only, in this order, so a Throwable with two families fails closed: a PSR-11 `ContainerExceptionInterface` (by name) or `ContainerFailure`, `Configuration`, `DeadlineExceeded`, `Conflict`, `ResourceExhausted`, `Runtime`, `Unauthenticated`, `PermissionDenied`, `NotFound`, `Protocol`, `Validation`; anything else is `Internal` |
 | `Category::isClientFault()` | true for `Validation`, `Protocol`, `NotFound`, `Unauthenticated`, `PermissionDenied`, `Conflict`, `ResourceExhausted` |
 | `Failure::$message` | a `ClientSafe` text, except for `Runtime`, `Configuration`, `ContainerFailure` and `Internal`; else the untagged message of `Validation`, `Protocol` and `NotFound` (the generic text when that is empty); else the generic text of the category |
 | `Failure::$code` | the `PREFIX_code` the message starts with, for a client fault; null otherwise |
 | `Failure::$retryAfterSeconds` | from `ResourceExhausted` or `Resilience\CallNotPermittedException`; from a denied `RateLimitDecision`, at least 1 |
 | `Failure::invalid()`, `Failure::rateLimited()` | throw `InvalidFailureException` (EX_1505, EX_1506) for a valid result or an allowed decision |
+
+A component implements exactly one exception family. When an invalid Throwable implements contradictory Runtime subfamilies, DeadlineExceeded (a server fault) takes precedence over Conflict and ResourceExhausted (client faults). A specific Runtime subfamily still takes precedence over Runtime itself because each subfamily extends Runtime. Valid single-family classifications, the existing public text policy and the protocol mappings remain unchanged.
 
 ## 3. Invariants
 

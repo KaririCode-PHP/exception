@@ -28,7 +28,16 @@ follows [Semantic Versioning](https://semver.org/).
   toolchain carrying the 4.10.1 rules. The previously verified Specification
   4.8.1 declaration and existing ARFA/ASVS levels are unchanged.
 
-No runtime API or dependency constraint changes.
+### Fixed
+
+- Preserve server-fault precedence when an invalid Throwable implements
+  contradictory Runtime subfamilies. DeadlineExceeded now takes precedence
+  over Conflict and ResourceExhausted, while all valid single-family
+  classifications and public API signatures remain unchanged.
+- Document owner-approved, risk-based vulnerability remediation targets
+  and maintain private handling, escalation and review of exceptions.
+
+No public API signature or dependency constraint changes.
 
 ## [2.2.2] — 2026-12-18
 

@@ -44,7 +44,7 @@ The threats below are hypotheses, not confirmed incidents.
 | Threat | Component control | Residual risk / consuming boundary | ASVS 5.0 |
 |---|---|---|---|
 | Forged diagnostic lines or misleading Unicode direction (tampering) | `CarriesErrorCode` escapes C0/C1 controls, DEL, line and directional controls, and repairs invalid UTF-8 in both the prefix and message | The logging sink must still encode for its destination and protect storage | 16.4.1 |
-| Internal exception detail exposed in a public response (disclosure) | `Failure::of` uses generic text and removes codes for the tested server-fault families; `Category` classifies by type | An adapter must select only public fields; `cause` is retained for internal telemetry. Authors of `ClientSafe` messages must not embed sensitive data. Component authors must implement exactly one exception family, as the contract requires | 16.5.1 |
+| Internal exception detail exposed in a public response (disclosure) | `Failure::of` uses generic text and removes codes for the tested server-fault families; `Category` classifies by type | An adapter must select only public fields; `cause` is retained for internal telemetry. Authors of `ClientSafe` messages must not embed sensitive data. Component authors must implement exactly one exception family, as the contract requires. Contradictory Runtime subfamilies cannot turn a server deadline into a client fault | 16.5.1 |
 | A malformed code table or non-failure passed as a failure (tampering) | Constructors reject prohibited code table shapes and invalid bounds; `Failure::invalid` and `rateLimited` refuse positive decisions | Applications must still enforce the actual transaction, authorisation and protocol controls; this package does not make those decisions | 16.5.3 |
 | Credentials, personal data or rejected inputs deliberately included by an author (disclosure) | The message guidance prohibits supplying those values; `quote()` is for non-sensitive identifiers only | The package cannot infer sensitivity or erase secrets that callers explicitly supply. The author and logging policy own this risk | 16.2.5 |
 | Substituted dependency, tool or published artifact (tampering) | Committed locks, audited dependency graphs, verified signed/attested DevKit installation, and signed release governance (§32) | Release admission and downstream supply-chain verification remain mandatory | §24.2, §32 |
@@ -58,11 +58,13 @@ evidence. They are not declarations of application-wide ASVS compliance.
 | ASVS 5.0 | Component evidence | Test |
 |---|---|---|
 | 16.4.1 | Neutralise unsafe text before a consumer logs it; no claim about logging sinks | `CarriesErrorCodeTest::neutralisesTextThatCouldForgeALogLine`, `everySpecifiedControlIsNeutralisedWithoutBreakingJson`, `aMalformedPrefixCannotForgeALineOrBreakJson`, `aQuotedIdentifierStaysSafeInsideTheMessage` |
-| 16.5.1 | Generic public projection for server faults; even a `ClientSafe` marker cannot override it for Runtime, Configuration, ContainerFailure or Internal | `FailureTest::aFaultOfTheServerDropsItsCodeButKeepsItsCause`, `aClientSafeTextNeverReplacesTheGenericTextOfAFaultOfTheServer`, `aClientSafeTextIsShownForADeadlineButNotForRuntimeItself` |
+| 16.5.1 | Generic public projection for server faults; even a `ClientSafe` marker cannot override it for Runtime, Configuration, ContainerFailure or Internal | `FailureTest::aFaultOfTheServerDropsItsCodeButKeepsItsCause`, `aClientSafeTextNeverReplacesTheGenericTextOfAFaultOfTheServer`, `aClientSafeTextIsShownForADeadlineButNotForRuntimeItself`, `aContradictoryRuntimeSubfamilyKeepsTheServerClassification` |
 | 16.5.3 | Refuse invalid code declarations and invalid failure construction; classify the tested ambiguous server/client types conservatively | `ErrorCodeTableTest::rejectsOtherPrefixShapes`, `rejectsACaseOutsideTheBlock`, `CodeBlockTest::rejectsInvalidBoundsWithoutRepeatingThem`, `FailureTest::aValidResultIsNoFailure`, `anAllowedDecisionIsNoFailure`, `CategoryTest::aThrowableWithTwoFamiliesTakesTheOneThatFailsClosed` |
+| 15.1.1 | Risk-based vulnerability remediation targets, exceptions and expiry are documented below. Operational adherence is maintainer-owned | Remediation policy and private incident records, when applicable |
+| 15.2.1 | Audit both exact committed dependency graphs; remediate advisories according to the targets below | `composer security`; mandatory owner-bound G6 dependency providers |
 | 16.2.5 | Not enforced by this package: the message text is the author's (E-047) | Not claimed |
 
-Source: [OWASP ASVS 5.0, V16 Security Logging and Error Handling](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md).
+Sources: [OWASP ASVS 5.0, V15 Secure Coding and Architecture](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md) and [OWASP ASVS 5.0, V16 Security Logging and Error Handling](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md).
 
 The tagged `fail-closed` PHPUnit group exercises rejection, redaction and
 neutralisation with synthetic values. Run it through
@@ -92,3 +94,25 @@ The maintainer aims to acknowledge reports within seven calendar days and
 triage within fourteen. Reproduce only in an authorised isolated environment,
 use synthetic values, validate fixes through all applicable gates, and
 coordinate disclosure privately. These are targets, not service guarantees.
+
+### Risk-based remediation targets (ASVS 5.0 15.1.1)
+
+Track a confirmed vulnerability from its confirmation in private triage.
+For suspected active exploitation or critical impact, begin triage and
+containment immediately. The following owner-approved targets are calendar
+days from confirmation, not service guarantees:
+
+| Risk | Remediation target |
+|---|---:|
+| Actively exploited or critical | 7 days |
+| High | 30 days |
+| Medium | 90 days |
+| Low | 180 days |
+
+Assess actual impact and exploitability, including exposure and available
+mitigation. Where the target cannot be met, the maintainer records the
+reason, interim mitigation, expiry date and accountable owner in the private
+record. Review the exception before expiry; do not let an expired exception
+silently extend the target. Exceptions do not waive the release security
+gate or authorise shipping an incomplete scan. Re-evaluate the target when
+risk increases; the shorter applicable target takes precedence.

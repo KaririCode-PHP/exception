@@ -78,9 +78,9 @@ enum Category: string
         return match (true) {
             $error instanceof ContainerFailure, self::isPsrContainerException($error) => self::ContainerFailure,
             $error instanceof Configuration => self::Configuration,
+            $error instanceof DeadlineExceeded => self::DeadlineExceeded,
             $error instanceof Conflict => self::Conflict,
             $error instanceof ResourceExhausted => self::ResourceExhausted,
-            $error instanceof DeadlineExceeded => self::DeadlineExceeded,
             $error instanceof Runtime => self::Runtime,
             $error instanceof Unauthenticated => self::Unauthenticated,
             $error instanceof PermissionDenied => self::PermissionDenied,

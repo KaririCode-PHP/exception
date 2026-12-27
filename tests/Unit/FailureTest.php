@@ -6,6 +6,9 @@ namespace KaririCode\Exception\Tests\Unit;
 
 use Closure;
 use KaririCode\Contract\Exception\ClientSafe;
+use KaririCode\Contract\Exception\Conflict;
+use KaririCode\Contract\Exception\DeadlineExceeded;
+use KaririCode\Contract\Exception\ResourceExhausted;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Validation;
 use KaririCode\Contract\Resilience\CallNotPermittedException;
@@ -168,6 +171,33 @@ final class FailureTest extends TestCase
         self::assertNull($failure->code);
         self::assertSame($error, $failure->cause);
         self::assertStringNotContainsString('[IV_', $failure->message);
+    }
+
+    /** @return iterable<string, array{Closure(): Throwable}> */
+    public static function contradictoryRuntimeSubfamilies(): iterable
+    {
+        yield 'conflict and deadline exceeded' => [static fn(): Throwable => new class ('[IV_7200] Internal failure.') extends \RuntimeException implements Conflict, DeadlineExceeded {}];
+        yield 'resource exhausted and deadline exceeded' => [static fn(): Throwable => new class ('[IV_7200] Internal failure.') extends \RuntimeException implements ResourceExhausted, DeadlineExceeded {
+            public ?int $retryAfterSeconds {
+                get => 7;
+            }
+        }];
+    }
+
+    /** @param Closure(): Throwable $build */
+    #[Test]
+    #[DataProvider('contradictoryRuntimeSubfamilies')]
+    #[Group('fail-closed')]
+    public function aContradictoryRuntimeSubfamilyKeepsTheServerClassification(Closure $build): void
+    {
+        $error = $build();
+        $failure = Failure::of($error);
+
+        self::assertSame(Category::DeadlineExceeded, $failure->category);
+        self::assertFalse($failure->category->isClientFault());
+        self::assertSame('The operation did not finish in time.', $failure->message);
+        self::assertNull($failure->code);
+        self::assertSame($error, $failure->cause);
     }
 
     #[Test]
