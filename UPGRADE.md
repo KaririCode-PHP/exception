@@ -22,13 +22,15 @@ available. No new runtime dependency is added.
 |---|---|---|
 | EX_1500 | `InvalidCodeBlockException` | `InvalidCodeBlockException::invalidBounds()` |
 | EX_1501 | `InvalidErrorCodeTableException` | `NotAnErrorCodeException::notAnErrorCode()` |
-| EX_1502 | `InvalidErrorCodeTableException` | `InvalidErrorCodePrefixException::invalidPrefix()` |
-| EX_1503 | `InvalidErrorCodeTableException` | `ErrorCodeNotIntBackedException::notIntBacked()` |
-| EX_1504 | `InvalidErrorCodeTableException` | `ErrorCodeOutsideBlockException::codeOutsideBlock()` |
+| EX_1502 | `InvalidErrorCodeTableException` | `InvalidErrorCodePrefixException::invalidPrefix(string $enum)` |
+| EX_1503 | `InvalidErrorCodeTableException` | `ErrorCodeNotIntBackedException::notIntBacked(string $enum)` |
+| EX_1504 | `InvalidErrorCodeTableException` | `ErrorCodeOutsideBlockException::codeOutsideBlock(string $enum, string $case)` |
 | EX_1505 | `InvalidFailureException` | `ValidResultIsNoFailureException::fromValidResult()` |
 | EX_1506 | `InvalidFailureException` | `AllowedDecisionIsNoFailureException::fromAllowedDecision()` |
 
-The old multi-code classes are removed, not aliased. A catch that previously
+The enum argument is the enum class name (for example, InvoiceCode::class);
+the case argument is the name of the rejected enum case. The old multi-code
+classes are removed, not aliased. A catch that previously
 used InvalidErrorCodeTableException for all four errors may list the four
 new classes in a union catch; a general configuration boundary should catch
 the Configuration contract. The corresponding rule for InvalidFailureException

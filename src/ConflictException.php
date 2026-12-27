@@ -30,11 +30,18 @@ use Throwable;
  *
  * final class InvoiceChangedException extends ConflictException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::InvoiceChanged, 'The invoice changed after it was read.');
+ *     }
+ *
  *     public static function sinceRead(): self
  *     {
- *         return new self(InvoiceCode::InvoiceChanged, 'The invoice changed after it was read.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(InvoiceChangedException::class))->getConstructor()->isPrivate());
  *
  * $e = InvoiceChangedException::sinceRead();
  *

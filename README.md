@@ -58,10 +58,76 @@ It depends on PHP 8.4 and `kariricode/contract` only, so any component can use i
 ## Installation
 
 ```bash
-composer require kariricode/exception
+composer require kariricode/exception:^3.0
 ```
 
+This branch prepares version 3.0.0. Use the installation constraint above
+after the signed release is published; to evaluate the candidate, install
+the locked dependencies in the checked-out branch.
+
 ## Usage
+
+### Quickstart
+
+From your Composer project root, save the following complete program as
+quickstart.php and run php quickstart.php. It declares a component error code,
+throws a fixed-code exception, and handles it by its contract family.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once 'vendor/autoload.php';
+
+use KaririCode\Exception\CodeBlock;
+use KaririCode\Exception\ErrorCode;
+use KaririCode\Exception\ValidationException;
+
+enum QuickstartCode: int implements ErrorCode
+{
+    case InvalidAmount = 7200;
+
+    public static function prefix(): string
+    {
+        return 'IV';
+    }
+
+    public static function block(): CodeBlock
+    {
+        return new CodeBlock(7200, 7299);
+    }
+}
+
+final class InvalidAmountException extends ValidationException
+{
+    private function __construct()
+    {
+        parent::__construct(
+            errorCode: QuickstartCode::InvalidAmount,
+            message: 'An invoice amount cannot be negative.',
+        );
+    }
+
+    public static function belowZero(): self
+    {
+        return new self();
+    }
+}
+
+try {
+    throw InvalidAmountException::belowZero();
+} catch (\KaririCode\Contract\Exception\Validation $failure) {
+    assert($failure->getCode() === 7200);
+    assert($failure->getMessage() === '[IV_7200] An invoice amount cannot be negative.');
+
+    echo $failure->getMessage(), PHP_EOL;
+}
+```
+
+The program prints [IV_7200] An invoice amount cannot be negative. The
+example uses the reserved documentation block, not a new registry claim.
+Use your own registered component block in production.
 
 ### Declare your codes
 
@@ -113,6 +179,8 @@ final class NegativeAmountException extends ValidationException
     }
 }
 
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
+
 final class InvoiceNotFoundException extends NotFoundException
 {
     private function __construct(string $rule)
@@ -126,6 +194,8 @@ final class InvoiceNotFoundException extends NotFoundException
     }
 }
 
+assert((new \ReflectionClass(InvoiceNotFoundException::class))->getConstructor()->isPrivate());
+
 final class LedgerUnavailableException extends RuntimeException
 {
     private function __construct(string $rule, \Throwable $previous)
@@ -138,6 +208,8 @@ final class LedgerUnavailableException extends RuntimeException
         return new self('The ledger store is unreachable.', $previous);
     }
 }
+
+assert((new \ReflectionClass(LedgerUnavailableException::class))->getConstructor()->isPrivate());
 ```
 
 Build it where it is thrown, `throw NegativeAmountException::belowZero();`: the exception reports the line that called the named constructor, and a helper that built it elsewhere would hide which failure it is.
@@ -253,11 +325,18 @@ use KaririCode\Exception\NotFoundException;
 
 final class StoreNotFoundException extends NotFoundException
 {
+    private function __construct(string $name)
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    }
+
     public static function unknownStore(string $name): self
     {
-        return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+        return new self($name);
     }
 }
+
+assert((new \ReflectionClass(StoreNotFoundException::class))->getConstructor()->isPrivate());
 
 $e = StoreNotFoundException::unknownStore("ledger\n[ERROR] forged");
 
@@ -278,11 +357,18 @@ interface InvoiceException extends ExceptionInterface {}
 
 final class NegativeAmountException extends ValidationException implements InvoiceException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 assert(NegativeAmountException::belowZero() instanceof InvoiceException);
 ```
@@ -308,11 +394,18 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
 
 final class LedgerTimeoutException extends InvoiceFailure
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+    }
+
     public static function timedOut(): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
 
 assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledger store timed out.');
 ```
@@ -356,7 +449,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 ## Compatibility
 
-Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Version 3.0.0 implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and the three-argument family constructor remain unchanged.
+Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Version 3.0.0 implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and their constructor signatures remain unchanged, including the optional retry-after argument on ResourceExhaustedException.
 
 ## Upgrading
 

@@ -84,7 +84,18 @@ and tree; they are not self-referential hashes embedded in this record.
 The pre-promotion receipt is not reused as a verdict on a different source.
 
 G2 content review against C1–C5 (§17.1) and G3 independent no-P0 review (§29.3)
-remain reviewer responsibilities, not automated scores (E-006). G4 retains
+remain reviewer responsibilities, not automated scores (E-006). The independent
+documentation review of promotion predecessor cf799c1 confirmed all 25 API
+types have the five criteria and fenced examples, and found examples of the
+deprecated public concrete constructor plus three incomplete factory signatures
+in UPGRADE.md. The successor documents the strict private, fixed-code
+constructor in every affected example and explicitly asserts its privacy.
+The exact DevKit documentation suite runs 47 examples with no failures and
+one historical illustrative signature; the existing threshold is unchanged.
+The runtime source token streams, public declarations, Composer manifest and
+locks are unchanged from cf799c1. No new P0 was identified in the scoped
+documentation and API review; this is not a substitute for a whole-runtime
+technical review. G4 retains
 the explicitly declared levels, not inferred higher levels. The release
 tag signature, final SBOM and publication verification are final promotion
 obligations (§32.2), not asserted by this candidate record.

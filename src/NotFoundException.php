@@ -31,11 +31,18 @@ use Throwable;
  *
  * final class InvoiceNotFoundException extends NotFoundException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+ *     }
+ *
  *     public static function forNumber(): self
  *     {
- *         return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(InvoiceNotFoundException::class))->getConstructor()->isPrivate());
  *
  * $e = InvoiceNotFoundException::forNumber();
  *

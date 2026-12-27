@@ -56,9 +56,22 @@ use Throwable;
  *     }
  * }
  *
- * final class LedgerTimeoutException extends InvoiceFailure {}
+ * final class LedgerTimeoutException extends InvoiceFailure
+ * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::LedgerUnreachable, "The ledger timed out.\n[ERROR] forged");
+ *     }
  *
- * $e = new LedgerTimeoutException(InvoiceCode::LedgerUnreachable, "The ledger timed out.\n[ERROR] forged");
+ *     public static function timedOut(): self
+ *     {
+ *         return new self();
+ *     }
+ * }
+ *
+ * assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
+ *
+ * $e = LedgerTimeoutException::timedOut();
  *
  * assert($e->getCode() === 7250);
  * assert($e->getMessage() === '[IV_7250] The ledger timed out.\n[ERROR] forged');

@@ -55,10 +55,77 @@ Depende só do PHP 8.4 e do `kariricode/contract`, então qualquer componente po
 ## Instalação
 
 ```bash
-composer require kariricode/exception
+composer require kariricode/exception:^3.0
 ```
 
+Este branch prepara a versão 3.0.0. Use a restrição de instalação acima
+após a publicação da release assinada; para avaliar o candidato, instale
+as dependências fixadas no branch clonado.
+
 ## Uso
+
+### Início rápido
+
+Na raiz do projeto Composer, salve este programa completo como quickstart.php
+e execute php quickstart.php. Ele declara um código, lança uma exceção de código
+fixo e captura a família do contrato.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once 'vendor/autoload.php';
+
+use KaririCode\Exception\CodeBlock;
+use KaririCode\Exception\ErrorCode;
+use KaririCode\Exception\ValidationException;
+
+enum QuickstartCode: int implements ErrorCode
+{
+    case InvalidAmount = 7200;
+
+    public static function prefix(): string
+    {
+        return 'IV';
+    }
+
+    public static function block(): CodeBlock
+    {
+        return new CodeBlock(7200, 7299);
+    }
+}
+
+final class InvalidAmountException extends ValidationException
+{
+    private function __construct()
+    {
+        parent::__construct(
+            errorCode: QuickstartCode::InvalidAmount,
+            message: 'An invoice amount cannot be negative.',
+        );
+    }
+
+    public static function belowZero(): self
+    {
+        return new self();
+    }
+}
+
+try {
+    throw InvalidAmountException::belowZero();
+} catch (\KaririCode\Contract\Exception\Validation $failure) {
+    assert($failure->getCode() === 7200);
+    assert($failure->getMessage() === '[IV_7200] An invoice amount cannot be negative.');
+
+    echo $failure->getMessage(), PHP_EOL;
+}
+```
+
+A saída é [IV_7200] An invoice amount cannot be negative. O exemplo usa o
+bloco reservado para documentação; em produção use o bloco registrado do
+seu componente.
+
 
 ### Declare seus códigos
 
@@ -90,7 +157,7 @@ Os exemplos usam 7200–7299, o bloco que o registro reserva para documentação
 
 ### Uma classe final por falha
 
-Estenda a base da família certa e construa a exceção com construtores nomeados. O texto diz qual regra foi quebrada e nunca repete o valor rejeitado (errata E-047). As mensagens ficam em inglês, como o resto do código.
+Estenda a base da família certa e use um construtor privado que fixe o código, com criação por métodos nomeados. O texto diz qual regra foi quebrada e nunca repete o valor rejeitado (errata E-047). As mensagens ficam em inglês, como o resto do código.
 
 ```php
 use KaririCode\Exception\NotFoundException;
@@ -99,27 +166,48 @@ use KaririCode\Exception\ValidationException;
 
 final class NegativeAmountException extends ValidationException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 final class InvoiceNotFoundException extends NotFoundException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+    }
+
     public static function forNumber(): self
     {
-        return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+        return new self();
     }
 }
 
+assert((new \ReflectionClass(InvoiceNotFoundException::class))->getConstructor()->isPrivate());
+
 final class LedgerUnavailableException extends RuntimeException
 {
+    private function __construct(\Throwable $previous)
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+    }
+
     public static function unreachable(\Throwable $previous): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+        return new self($previous);
     }
 }
+
+assert((new \ReflectionClass(LedgerUnavailableException::class))->getConstructor()->isPrivate());
 ```
 
 O que uma delas carrega:
@@ -233,11 +321,18 @@ use KaririCode\Exception\NotFoundException;
 
 final class StoreNotFoundException extends NotFoundException
 {
+    private function __construct(string $name)
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    }
+
     public static function unknownStore(string $name): self
     {
-        return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+        return new self($name);
     }
 }
+
+assert((new \ReflectionClass(StoreNotFoundException::class))->getConstructor()->isPrivate());
 
 $e = StoreNotFoundException::unknownStore("ledger\n[ERROR] forged");
 
@@ -258,11 +353,18 @@ interface InvoiceException extends ExceptionInterface {}
 
 final class NegativeAmountException extends ValidationException implements InvoiceException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 assert(NegativeAmountException::belowZero() instanceof InvoiceException);
 ```
@@ -288,11 +390,18 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
 
 final class LedgerTimeoutException extends InvoiceFailure
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+    }
+
     public static function timedOut(): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
 
 assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledger store timed out.');
 ```
@@ -334,7 +443,7 @@ Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a 
 
 ## Compatibilidade
 
-Todo tipo público é `@api`: dentro de uma linha major, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela.
+Todo tipo público é `@api`: dentro de uma linha major, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela. A versão 3.0.0 torna privados os construtores das exceções concretas e substitui as duas classes com múltiplos códigos por uma classe por código. As bases e suas assinaturas permanecem inalteradas.
 
 ## Atualização
 

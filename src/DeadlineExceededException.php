@@ -30,11 +30,18 @@ use Throwable;
  *
  * final class LedgerTimedOutException extends DeadlineExceededException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::LedgerTimedOut, 'The ledger did not answer within its time limit.');
+ *     }
+ *
  *     public static function afterLimit(): self
  *     {
- *         return new self(InvoiceCode::LedgerTimedOut, 'The ledger did not answer within its time limit.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(LedgerTimedOutException::class))->getConstructor()->isPrivate());
  *
  * $e = LedgerTimedOutException::afterLimit();
  *

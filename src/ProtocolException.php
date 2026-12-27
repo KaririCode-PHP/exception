@@ -31,11 +31,18 @@ use UnexpectedValueException;
  *
  * final class MalformedPayloadException extends ProtocolException
  * {
+ *     private function __construct(\JsonException $previous)
+ *     {
+ *         parent::__construct(InvoiceCode::MalformedPayload, 'The invoice payload is not valid JSON.', $previous);
+ *     }
+ *
  *     public static function notJson(\JsonException $previous): self
  *     {
- *         return new self(InvoiceCode::MalformedPayload, 'The invoice payload is not valid JSON.', $previous);
+ *         return new self($previous);
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(MalformedPayloadException::class))->getConstructor()->isPrivate());
  *
  * $e = null;
  *

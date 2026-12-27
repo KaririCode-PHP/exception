@@ -31,11 +31,18 @@ use Throwable;
  *
  * final class NegativeAmountException extends ValidationException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+ *     }
+ *
  *     public static function belowZero(): self
  *     {
- *         return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
  *
  * $e = NegativeAmountException::belowZero();
  *

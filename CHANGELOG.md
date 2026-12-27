@@ -45,7 +45,9 @@ follows [Semantic Versioning](https://semver.org/).
   and maintain private handling, escalation and review of exceptions.
 
 No runtime dependency constraint changes. The approved concrete exception
-types and constructors are the only breaking public API changes.
+types and constructors are the only breaking public API changes. Developer
+examples and the upgrade guide teach the same private, fixed-code constructors
+and exact factory arguments.
 
 ## [2.2.2] — 2026-12-18
 

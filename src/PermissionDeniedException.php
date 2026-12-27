@@ -29,11 +29,18 @@ use Throwable;
  *
  * final class TenantSuspendedException extends PermissionDeniedException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::TenantSuspended, 'The tenant is suspended and may not issue invoices.');
+ *     }
+ *
  *     public static function forBilling(): self
  *     {
- *         return new self(InvoiceCode::TenantSuspended, 'The tenant is suspended and may not issue invoices.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(TenantSuspendedException::class))->getConstructor()->isPrivate());
  *
  * $e = TenantSuspendedException::forBilling();
  *

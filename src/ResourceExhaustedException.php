@@ -30,11 +30,18 @@ use Throwable;
  *
  * final class QuotaUsedUpException extends ResourceExhaustedException
  * {
+ *     private function __construct(int $secondsLeft)
+ *     {
+ *         parent::__construct(InvoiceCode::QuotaUsedUp, 'The invoice quota of the minute is used up.', $secondsLeft);
+ *     }
+ *
  *     public static function forTheMinute(int $secondsLeft): self
  *     {
- *         return new self(InvoiceCode::QuotaUsedUp, 'The invoice quota of the minute is used up.', $secondsLeft);
+ *         return new self($secondsLeft);
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(QuotaUsedUpException::class))->getConstructor()->isPrivate());
  *
  * $e = QuotaUsedUpException::forTheMinute(12);
  *
