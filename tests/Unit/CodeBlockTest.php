@@ -11,6 +11,7 @@ use KaririCode\Exception\ExceptionCode;
 use KaririCode\Exception\InvalidCodeBlockException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -60,6 +61,7 @@ final class CodeBlockTest extends TestCase
 
     #[Test]
     #[DataProvider('invalidBounds')]
+    #[Group('fail-closed')]
     public function rejectsInvalidBoundsWithoutRepeatingThem(int $first, int $last): void
     {
         try {

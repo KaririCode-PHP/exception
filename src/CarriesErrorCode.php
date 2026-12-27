@@ -9,7 +9,7 @@ use Throwable;
 /**
  * What every exception built on this package carries: a case of the
  * component's ErrorCode enum, the matching getCode(), and a message that is
- * safe to write to a log. The six family bases use it. A component that
+ * safe to write to a log. The eleven family bases use it. A component that
  * keeps its own abstract root class, one that extends an SPL exception, can
  * use it there instead of extending a base.
  *

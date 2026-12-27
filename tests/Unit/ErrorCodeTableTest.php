@@ -24,6 +24,7 @@ use KaririCode\Exception\Tests\Fixture\StringBackedCode;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -98,6 +99,7 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('invalidPrefixes')]
+    #[Group('fail-closed')]
     public function rejectsOtherPrefixShapes(string $prefix): void
     {
         PrefixProbe::$prefix = $prefix;
@@ -108,6 +110,7 @@ final class ErrorCodeTableTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsALowercasePrefixWithItsOwnCode(): void
     {
         try {
@@ -136,6 +139,7 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('notErrorCodes')]
+    #[Group('fail-closed')]
     public function rejectsAnythingButAnErrorCodeEnumWithoutRepeatingIt(string $name): void
     {
         try {
@@ -152,6 +156,7 @@ final class ErrorCodeTableTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAStringBackedTable(): void
     {
         try {
@@ -177,6 +182,7 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('strayCases')]
+    #[Group('fail-closed')]
     public function rejectsACaseOutsideTheBlock(string $enum, string $case): void
     {
         try {
@@ -192,6 +198,7 @@ final class ErrorCodeTableTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAnInvalidBlock(): void
     {
         $this->expectException(InvalidCodeBlockException::class);

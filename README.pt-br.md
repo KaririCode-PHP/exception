@@ -224,7 +224,7 @@ Num teste de conformidade do PHPUnit, a mesma construção vai dentro de um mét
 Toda base de família monta a mensagem pelo `CarriesErrorCode`:
 
 - `[PREFIXO_código] texto`: dá para buscar com grep em todos os componentes.
-- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `‮`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
+- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `\u202e`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
 - UTF-8 inválido vira U+FFFD, então codificadores de log em JSON nunca falham por causa de uma mensagem.
 - `self::quote($name)` mostra um identificador como literal JSON de até 128 caracteres, para os nomes que ajudam o operador (um store, uma rota, um circuito):
 
@@ -323,7 +323,7 @@ As três exceções estendem `ConfigurationException`: uma tabela de códigos qu
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro histórico de qualidade da revisão publicada é o [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.0](https://github.com/KaririCode-PHP/specification/tree/2e04f0f1a913da6c5cb54253953eaa80fae3eb3e) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1 nem estabelece a admissão deste candidato.
+Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro histórico de qualidade da revisão publicada é o [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1 nem estabelece a admissão deste candidato.
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
@@ -344,7 +344,7 @@ A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`
 
 O pacote não mantém ferramentas de QA no `require-dev`. O [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) instala as ferramentas fixadas no `devkit.php` em `.kcode/` (ignorado pelo git) e roda as configs deste repositório (`'root_configs' => true`).
 
-Instale a [release admitida DevKit 1.13.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.13.0) (PHP 8.4+), seguindo o [procedimento de verificação destinado ao consumidor](https://github.com/KaririCode-PHP/devkit/blob/bc3bd674e5ec4aa685ead489cbe4174bf8d12015/docs/RELEASES.md#consumer-verification). Utilize a tag assinada, o commit de origem, o digest do PHAR e o digest do atestado fixados no [CI](.github/workflows/ci.yml); a verificação da assinatura e do atestado de build é obrigatória antes da instalação. O [instalador](tools/ci/install-admitted-devkit.sh) do CI realiza essas verificações com um verificador independente fixado.
+Instale a [release admitida DevKit 1.14.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), seguindo o [procedimento de verificação destinado ao consumidor](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Utilize a tag assinada, o commit de origem, o digest do PHAR e o digest do atestado fixados no [CI](.github/workflows/ci.yml); a verificação da assinatura e do atestado de build é obrigatória antes da instalação. O [instalador](tools/ci/install-admitted-devkit.sh) do CI realiza essas verificações com um verificador independente fixado.
 
 Na raiz do repositório:
 
@@ -352,7 +352,7 @@ Na raiz do repositório:
 composer install            # só o kariricode/contract
 kcode init                  # instala o toolchain fixado em .kcode/
 composer check              # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
-kcode spec:check            # verifica a Specification 4.10.0 embutida; declaração verificada permanece 4.8.1
+kcode spec:check            # verifica a Specification 4.10.1 embutida; declaração verificada permanece 4.8.1
 kcode docs:examples:run     # todos os exemplos PHP dos READMEs, de docs/ e dos docblocks
 composer security           # auditoria do runtime e do toolchain, busca de segredos
 composer sbom               # SBOM CycloneDX 1.5

@@ -4,9 +4,13 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.2.3] — Unreleased candidate
 
 ### Added
+
+- Bind the existing rejection and redaction checks to a fail-closed
+  security group; exercise every specified control character and a malformed
+  prefix, and document the security boundary and supply-chain obligations.
 
 - Reserve the four AI component code blocks in the registry: MCP 5600–5699,
   AIP 5700–5799, AIA 5800–5899 and AIK 5900–5999. These are claims,
@@ -20,9 +24,9 @@ follows [Semantic Versioning](https://semver.org/).
   cognitive complexity checks without weakening the existing thresholds.
   Remove the abandoned cognitive complexity tool from the engineering lock.
 
-- Adopt the published, signed and attested DevKit 1.13.0 for development and CI,
-  with Specification 4.10.0 as the current normative authority. The verified
-  Specification 4.8.1 declaration and existing ARFA/ASVS levels are unchanged.
+- Review against signed Specification 4.10.3, with the admitted DevKit 1.14.0
+  toolchain carrying the 4.10.1 rules. The previously verified Specification
+  4.8.1 declaration and existing ARFA/ASVS levels are unchanged.
 
 No runtime API or dependency constraint changes.
 

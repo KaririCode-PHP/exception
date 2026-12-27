@@ -28,10 +28,10 @@ namespace KaririCode\Exception;
  * assert(ExceptionCode::block()->contains(1599));
  * ```
  *
- * References: ADR-002; docs/CODE-BLOCKS.md.
+ * References: ADR-002; CODE-BLOCKS.md.
  *
  * @api
- * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/CODE-BLOCKS.md
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  */
 enum ExceptionCode: int implements ErrorCode
 {

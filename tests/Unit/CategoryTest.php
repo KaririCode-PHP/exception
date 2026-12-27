@@ -39,6 +39,7 @@ use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -104,6 +105,7 @@ final class CategoryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aLookupThePsr11ContainerCouldNotSatisfyIsAFaultOfTheServer(): void
     {
         $unbound = UnboundServiceException::forId();
@@ -128,6 +130,7 @@ final class CategoryTest extends TestCase
      */
     #[Test]
     #[DataProvider('twoFamilies')]
+    #[Group('fail-closed')]
     public function aThrowableWithTwoFamiliesTakesTheOneThatFailsClosed(Closure $build, Category $expected): void
     {
         self::assertSame($expected, Category::of($build()));

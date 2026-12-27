@@ -244,7 +244,7 @@ In a PHPUnit conformance test, the same construction goes inside a test method. 
 Every family base builds the message through `CarriesErrorCode`:
 
 - `[PREFIX_code] text`: greppable across components.
-- C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional controls become escapes (`\n`, `‮`): a newline smuggled into a message cannot start a forged log line (CWE-117), and an override cannot reverse what an operator reads.
+- C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional controls become escapes (`\n`, `\u202e`): a newline smuggled into a message cannot start a forged log line (CWE-117), and an override cannot reverse what an operator reads.
 - Invalid UTF-8 becomes U+FFFD, so JSON log encoders never fail on a message.
 - `self::quote($name)` renders an identifier as a JSON literal capped at 128 characters, for the names that help an operator (a store, a route, a circuit):
 
@@ -345,7 +345,7 @@ Build them through their named constructors: their public constructors are depre
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The historical quality record for the released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.1](https://github.com/KaririCode-PHP/specification/tree/365d2b1a5f37f0fce8b7a4ce09591a8107ae6b1e). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration or establish admission of this candidate.
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The historical quality record for the released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration or establish admission of this candidate.
 
 | Standard | Declared in `composer.json` |
 |---|---|

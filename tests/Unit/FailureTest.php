@@ -43,6 +43,7 @@ use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -158,6 +159,7 @@ final class FailureTest extends TestCase
      */
     #[Test]
     #[DataProvider('serverFaults')]
+    #[Group('fail-closed')]
     public function aFaultOfTheServerDropsItsCodeButKeepsItsCause(Closure $build): void
     {
         $error = $build();
@@ -179,6 +181,7 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aClientSafeTextIsShownForADeadlineButNotForRuntimeItself(): void
     {
         $late = new class (InvoiceCode::LedgerTimedOut, 'Ledger at 10.0.0.7 took 5 s.') extends DeadlineExceededException implements ClientSafe {
@@ -233,6 +236,7 @@ final class FailureTest extends TestCase
      */
     #[Test]
     #[DataProvider('clientSafeServerFaults')]
+    #[Group('fail-closed')]
     public function aClientSafeTextNeverReplacesTheGenericTextOfAFaultOfTheServer(Closure $build): void
     {
         self::assertSame('The server could not complete the request.', Failure::of($build())->message);
@@ -270,6 +274,7 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aValidResultIsNoFailure(): void
     {
         $this->expectException(InvalidFailureException::class);
@@ -294,6 +299,7 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAllowedDecisionIsNoFailure(): void
     {
         $this->expectException(InvalidFailureException::class);

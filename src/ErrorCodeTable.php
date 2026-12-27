@@ -14,7 +14,7 @@ namespace KaririCode\Exception;
  * (EX_1501–EX_1504) or InvalidCodeBlockException (EX_1500) at the first
  * rule broken. Duplicate values need no check: PHP refuses an enum with two
  * cases of the same value. Overlaps with other components are checked
- * against docs/CODE-BLOCKS.md, not here.
+ * against CODE-BLOCKS.md, not here.
  *
  * Thread-safety: immutable.
  *
