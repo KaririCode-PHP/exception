@@ -54,7 +54,7 @@ Within 2.x the promise of ADR-004 covers the public constructor of every
    exception that returns one; no name that contradicts its declaration
    (E-089); and, in `TestNamesTest`, the test names of §19.8.
 
-## Implementation record (3.0.0 candidate)
+## Implementation record (3.0.0)
 
 The candidate completes decisions 2 and 3: the three deprecated public
 constructors are no longer accessible and the two multi-code types are

@@ -68,7 +68,7 @@ service identifier in the text.
    constructors: `of(Throwable)`, `invalid(ValidationResult)` and
    `rateLimited(RateLimitDecision)`. The last two throw
    `InvalidFailureException` (EX_1505, EX_1506) for an outcome that is not
-   a failure. In the 3.0.0 candidate, ADR-006 replaces this multi-code
+   a failure. In 3.0.0, ADR-006 replaces this multi-code
    class with `ValidResultIsNoFailureException` and
    `AllowedDecisionIsNoFailureException`, preserving the codes and family.
 

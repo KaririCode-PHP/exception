@@ -323,7 +323,7 @@ As sete exceções estendem `ConfigurationException`: uma tabela de códigos que
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro histórico de qualidade da revisão publicada é o [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1 nem estabelece a admissão deste candidato.
+Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade da versão 3.0.0 é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1; o registro de qualidade distingue as verificações medidas da publicação final.
 
 | Padrão | Declarado no `composer.json` |
 |---|---|

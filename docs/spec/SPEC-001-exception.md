@@ -1,7 +1,7 @@
 # SPEC-001: kariricode/exception 3.0
 
 - **Version:** 3.0.0 (candidate)
-- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0); 2026-12-27 (3.0.0 candidate)
+- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0); 2026-12-27 (3.0.0)
 - **Conformance declaration:** KaririCode Specification 4.8.1, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1. Reviewed against signed Specification 4.10.3; admission of 3.0.0 remains pending.
 - **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain), ADR-005 (failure classification), ADR-006 (one class per code)
 

@@ -345,7 +345,7 @@ Build these seven exceptions through their named constructors: each has one fixe
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The historical quality record for the released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration or establish admission of this candidate.
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The 3.0.0 quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration; the quality record distinguishes measured gates from final release publication.
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -356,7 +356,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 ## Compatibility
 
-Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. The 3.0.0 candidate implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and the three-argument family constructor remain unchanged.
+Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Version 3.0.0 implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and the three-argument family constructor remain unchanged.
 
 ## Upgrading
 

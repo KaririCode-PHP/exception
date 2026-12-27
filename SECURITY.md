@@ -17,7 +17,7 @@ applicable law. This policy is not permission to test any system.
 
 | Version | Supported |
 |---|---|
-| 3.x | candidate; not released |
+| 3.x | yes, upon publication of the signed 3.0.0 release |
 | 2.x | yes |
 | 1.x | no: superseded by 2.x (see UPGRADE.md) |
 
