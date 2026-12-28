@@ -206,6 +206,6 @@ major.
 
 ## 6. Verification
 
-`tests/Unit` covers every type (304 tests, MSI 100% under Infection);
+`tests/Unit` covers every type;
 `tests/Conformance` enforces §29.2 over `src/` and checks the registry;
-`docs/quality/QD-V433-COMPLIANCE.md` records the gate results.
+`docs/quality/QD-V4110-COMPLIANCE.md` records the gate results.

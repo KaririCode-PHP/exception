@@ -444,7 +444,7 @@ As sete exceções estendem `ConfigurationException`: uma tabela de códigos que
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.11.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+Esta revisão declara a KaririCode Specification 4.11.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
