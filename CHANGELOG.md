@@ -6,6 +6,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+
+- End maintenance of the 2.x line and direct consumers to the supported
+  3.x line. Existing releases and tags are retained.
+
 ## [3.0.1] — 2026-12-28
 
 ### Changed

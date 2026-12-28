@@ -18,8 +18,11 @@ applicable law. This policy is not permission to test any system.
 | Version | Supported |
 |---|---|
 | 3.x | yes |
-| 2.x | yes |
-| 1.x | no: superseded by 2.x (see UPGRADE.md) |
+| 2.x | no: end of maintenance; upgrade to 3.x (see UPGRADE.md) |
+| 1.x | no: superseded by 3.x (see UPGRADE.md) |
+
+The maintainer ended maintenance of the 2.x line on 2026-12-28. Existing
+tags remain available for reproducibility, but new fixes target 3.x.
 
 ## Reporting a vulnerability
 
