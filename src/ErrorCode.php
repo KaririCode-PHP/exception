@@ -15,9 +15,10 @@ use BackedEnum;
  *
  * Preconditions: back the enum with int; keep every case inside block();
  * prefix() returns a capital letter followed by one to three capital
- * letters or digits, unique in the registry. ErrorCodeTable checks all
- * three in the component's conformance test. Codes are stable API: retire a
- * case instead of reusing its value.
+ * letters or digits, unique in the registry. ErrorCodeTable checks the
+ * backing type, the block and the shape of the prefix in the component's
+ * conformance test; it does not check that the prefix is unique. Codes are
+ * stable API: retire a case instead of reusing its value.
  *
  * Thread-safety: enum cases are immutable singletons.
  *

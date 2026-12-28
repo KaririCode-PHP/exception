@@ -51,7 +51,7 @@ A failure has a family, which says what it means (invalid input, not found, a de
 | Stop two components from using the same code | `ErrorCodeTable` and the registry | [Check the table in your conformance suite](#check-the-table-in-your-conformance-suite) |
 | Catch everything one component throws | a marker interface, or the trait on your own root class | [A component-wide catch type](#a-component-wide-catch-type) |
 
-The boundaries: the protocol package or the application turns a `Failure` into a response and writes the log; in KaririCode, rest-api, graphql, grpc, websocket, sse, console and queue read this classification. Catching what no edge caught is the work of [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). The bases are optional: your own classes may implement the interfaces of `kariricode/contract` directly, and `Failure` classifies them the same way.
+The boundaries: the protocol package or the application turns a `Failure` into a response and writes the log; in KaririCode, http, rest-api, graphql, grpc, websocket, sse, console and queue read this classification. Catching what no edge caught is the work of [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). The bases are optional: your own classes may implement the interfaces of `kariricode/contract` directly, and `Failure` classifies them the same way.
 
 ## Features
 

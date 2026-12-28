@@ -50,7 +50,7 @@ Uma falha tem uma família, que diz o que ela significa (entrada inválida, não
 | Impedir que dois componentes usem o mesmo código | `ErrorCodeTable` e o registro | [Confira a tabela na sua suíte de conformidade](#confira-a-tabela-na-sua-suíte-de-conformidade) |
 | Capturar tudo o que um componente lança | uma interface marcadora, ou o trait na sua própria classe raiz | [Um tipo de captura para o componente inteiro](#um-tipo-de-captura-para-o-componente-inteiro) |
 
-Os limites de responsabilidade: o pacote do protocolo ou a aplicação transforma um `Failure` em resposta e escreve o log; na KaririCode, rest-api, graphql, grpc, websocket, sse, console e queue leem esta classificação. Capturar o que nenhuma borda capturou é trabalho do [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). As bases são opcionais: suas próprias classes podem implementar diretamente as interfaces do `kariricode/contract`, e o `Failure` as classifica do mesmo jeito.
+Os limites de responsabilidade: o pacote do protocolo ou a aplicação transforma um `Failure` em resposta e escreve o log; na KaririCode, http, rest-api, graphql, grpc, websocket, sse, console e queue leem esta classificação. Capturar o que nenhuma borda capturou é trabalho do [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). As bases são opcionais: suas próprias classes podem implementar diretamente as interfaces do `kariricode/contract`, e o `Failure` as classifica do mesmo jeito.
 
 ## Recursos
 
