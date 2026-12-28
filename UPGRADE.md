@@ -2,6 +2,10 @@
 
 ## Upgrading from 2.x to 3.0
 
+The 2.x line is no longer maintained as of 2026-12-28. Existing releases
+remain available; migrate consumers to the current 3.x release.
+
+
 3.0 implements the concrete-exception shape already approved in
 [ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md). All seven codes
 retain their numeric values, meaning, messages, and Configuration family.
