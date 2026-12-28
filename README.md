@@ -462,7 +462,7 @@ Every public type is `@api`: within a major release line, a release does not rem
 
 ## Upgrading
 
-For the 2.x to 3.0 migration and exact catch/factory mapping, see [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). 2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
+The 2.x line is no longer maintained; existing tags remain available for reproducibility. For the 2.x to 3.0 migration and exact catch/factory mapping, see [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). 2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
 
 ## Development
 
