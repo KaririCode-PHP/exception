@@ -9,7 +9,7 @@ The abstract family bases, their constructor signatures, the ErrorCode
 interface, ErrorCodeTable/CodeBlock API, and Failure/Category API remain
 available. No new runtime dependency is added.
 
-1. Update the Composer constraint to `^3.0` once the signed release exists.
+1. Update the Composer constraint to `^3.0`.
 2. Replace direct construction of the deprecated concrete exceptions with
    the matching named constructor below, and replace old catch classes
    with the exact new types or the correct Configuration contract family.
