@@ -6,8 +6,11 @@ namespace KaririCode\Exception\Tests\Unit;
 
 use Closure;
 use KaririCode\Contract\Exception\Configuration;
+use KaririCode\Contract\Exception\Conflict;
+use KaririCode\Contract\Exception\DeadlineExceeded;
 use KaririCode\Contract\Exception\NotFound;
 use KaririCode\Contract\Exception\PermissionDenied;
+use KaririCode\Contract\Exception\ResourceExhausted;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Unauthenticated;
 use KaririCode\Contract\Exception\Validation;
@@ -39,6 +42,7 @@ use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -104,6 +108,7 @@ final class CategoryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aLookupThePsr11ContainerCouldNotSatisfyIsAFaultOfTheServer(): void
     {
         $unbound = UnboundServiceException::forId();
@@ -119,6 +124,12 @@ final class CategoryTest extends TestCase
     {
         yield 'validation and configuration' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Validation, Configuration {}, Category::Configuration];
         yield 'validation and runtime' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Validation, Runtime {}, Category::Runtime];
+        yield 'conflict and deadline exceeded' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements Conflict, DeadlineExceeded {}, Category::DeadlineExceeded];
+        yield 'resource exhausted and deadline exceeded' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements ResourceExhausted, DeadlineExceeded {
+            public ?int $retryAfterSeconds {
+                get => 7;
+            }
+        }, Category::DeadlineExceeded];
         yield 'not found and permission denied' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements NotFound, PermissionDenied {}, Category::PermissionDenied];
         yield 'permission denied and unauthenticated' => [static fn(): Throwable => new class ('x') extends \RuntimeException implements PermissionDenied, Unauthenticated {}, Category::Unauthenticated];
     }
@@ -128,6 +139,7 @@ final class CategoryTest extends TestCase
      */
     #[Test]
     #[DataProvider('twoFamilies')]
+    #[Group('fail-closed')]
     public function aThrowableWithTwoFamiliesTakesTheOneThatFailsClosed(Closure $build, Category $expected): void
     {
         self::assertSame($expected, Category::of($build()));

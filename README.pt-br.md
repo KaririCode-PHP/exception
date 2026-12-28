@@ -55,10 +55,77 @@ Depende só do PHP 8.4 e do `kariricode/contract`, então qualquer componente po
 ## Instalação
 
 ```bash
-composer require kariricode/exception
+composer require kariricode/exception:^3.0
 ```
 
+Este branch prepara a versão 3.0.0. Use a restrição de instalação acima
+após a publicação da release assinada; para avaliar o candidato, instale
+as dependências fixadas no branch clonado.
+
 ## Uso
+
+### Início rápido
+
+Na raiz do projeto Composer, salve este programa completo como quickstart.php
+e execute php quickstart.php. Ele declara um código, lança uma exceção de código
+fixo e captura a família do contrato.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once 'vendor/autoload.php';
+
+use KaririCode\Exception\CodeBlock;
+use KaririCode\Exception\ErrorCode;
+use KaririCode\Exception\ValidationException;
+
+enum QuickstartCode: int implements ErrorCode
+{
+    case InvalidAmount = 7200;
+
+    public static function prefix(): string
+    {
+        return 'IV';
+    }
+
+    public static function block(): CodeBlock
+    {
+        return new CodeBlock(7200, 7299);
+    }
+}
+
+final class InvalidAmountException extends ValidationException
+{
+    private function __construct()
+    {
+        parent::__construct(
+            errorCode: QuickstartCode::InvalidAmount,
+            message: 'An invoice amount cannot be negative.',
+        );
+    }
+
+    public static function belowZero(): self
+    {
+        return new self();
+    }
+}
+
+try {
+    throw InvalidAmountException::belowZero();
+} catch (\KaririCode\Contract\Exception\Validation $failure) {
+    assert($failure->getCode() === 7200);
+    assert($failure->getMessage() === '[IV_7200] An invoice amount cannot be negative.');
+
+    echo $failure->getMessage(), PHP_EOL;
+}
+```
+
+A saída é [IV_7200] An invoice amount cannot be negative. O exemplo usa o
+bloco reservado para documentação; em produção use o bloco registrado do
+seu componente.
+
 
 ### Declare seus códigos
 
@@ -90,7 +157,7 @@ Os exemplos usam 7200–7299, o bloco que o registro reserva para documentação
 
 ### Uma classe final por falha
 
-Estenda a base da família certa e construa a exceção com construtores nomeados. O texto diz qual regra foi quebrada e nunca repete o valor rejeitado (errata E-047). As mensagens ficam em inglês, como o resto do código.
+Estenda a base da família certa e use um construtor privado que fixe o código, com criação por métodos nomeados. O texto diz qual regra foi quebrada e nunca repete o valor rejeitado (errata E-047). As mensagens ficam em inglês, como o resto do código.
 
 ```php
 use KaririCode\Exception\NotFoundException;
@@ -99,27 +166,48 @@ use KaririCode\Exception\ValidationException;
 
 final class NegativeAmountException extends ValidationException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 final class InvoiceNotFoundException extends NotFoundException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+    }
+
     public static function forNumber(): self
     {
-        return new self(InvoiceCode::InvoiceMissing, 'No invoice has that number.');
+        return new self();
     }
 }
 
+assert((new \ReflectionClass(InvoiceNotFoundException::class))->getConstructor()->isPrivate());
+
 final class LedgerUnavailableException extends RuntimeException
 {
+    private function __construct(\Throwable $previous)
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+    }
+
     public static function unreachable(\Throwable $previous): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+        return new self($previous);
     }
 }
+
+assert((new \ReflectionClass(LedgerUnavailableException::class))->getConstructor()->isPrivate());
 ```
 
 O que uma delas carrega:
@@ -224,7 +312,7 @@ Num teste de conformidade do PHPUnit, a mesma construção vai dentro de um mét
 Toda base de família monta a mensagem pelo `CarriesErrorCode`:
 
 - `[PREFIXO_código] texto`: dá para buscar com grep em todos os componentes.
-- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `‮`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
+- Controles C0 e C1, DEL, U+2028/U+2029 e os controles bidirecionais viram escapes (`\n`, `\u202e`): uma quebra de linha infiltrada não inicia uma linha de log forjada (CWE-117), e um override não inverte o que o operador lê.
 - UTF-8 inválido vira U+FFFD, então codificadores de log em JSON nunca falham por causa de uma mensagem.
 - `self::quote($name)` mostra um identificador como literal JSON de até 128 caracteres, para os nomes que ajudam o operador (um store, uma rota, um circuito):
 
@@ -233,11 +321,18 @@ use KaririCode\Exception\NotFoundException;
 
 final class StoreNotFoundException extends NotFoundException
 {
+    private function __construct(string $name)
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    }
+
     public static function unknownStore(string $name): self
     {
-        return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+        return new self($name);
     }
 }
+
+assert((new \ReflectionClass(StoreNotFoundException::class))->getConstructor()->isPrivate());
 
 $e = StoreNotFoundException::unknownStore("ledger\n[ERROR] forged");
 
@@ -258,11 +353,18 @@ interface InvoiceException extends ExceptionInterface {}
 
 final class NegativeAmountException extends ValidationException implements InvoiceException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 assert(NegativeAmountException::belowZero() instanceof InvoiceException);
 ```
@@ -288,11 +390,18 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
 
 final class LedgerTimeoutException extends InvoiceFailure
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+    }
+
     public static function timedOut(): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
 
 assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledger store timed out.');
 ```
@@ -309,49 +418,42 @@ assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledge
 
 ## Erros
 
-As três exceções estendem `ConfigurationException`: uma tabela de códigos quebrada, ou uma borda que monta uma falha a partir de algo que não é falha, é erro de configuração, encontrado pelos testes.
+As sete exceções estendem `ConfigurationException`: uma tabela de códigos quebrada, ou uma borda que monta uma falha a partir de algo que não é falha, é erro de configuração, encontrado pelos testes.
 
 | Código | Exceção | Lançada quando |
 |---|---|---|
 | EX_1500 | `InvalidCodeBlockException` | um `CodeBlock` recebe limites invertidos ou fora de 1000–9999 |
-| EX_1501 | `InvalidErrorCodeTableException` | a classe dada ao `ErrorCodeTable` não é um enum `ErrorCode` |
-| EX_1502 | `InvalidErrorCodeTableException` | o prefixo não tem o formato do registro |
-| EX_1503 | `InvalidErrorCodeTableException` | o enum não tem valores inteiros |
-| EX_1504 | `InvalidErrorCodeTableException` | um caso cai fora do bloco do próprio enum |
-| EX_1505 | `InvalidFailureException` | `Failure::invalid()` recebe um resultado válido |
-| EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` recebe uma decisão que permite a chamada |
+| EX_1501 | `NotAnErrorCodeException` | a classe dada ao `ErrorCodeTable` não é um enum `ErrorCode` |
+| EX_1502 | `InvalidErrorCodePrefixException` | o prefixo não tem o formato do registro |
+| EX_1503 | `ErrorCodeNotIntBackedException` | o enum não tem valores inteiros |
+| EX_1504 | `ErrorCodeOutsideBlockException` | um caso cai fora do bloco do próprio enum |
+| EX_1505 | `ValidResultIsNoFailureException` | `Failure::invalid()` recebe um resultado válido |
+| EX_1506 | `AllowedDecisionIsNoFailureException` | `Failure::rateLimited()` recebe uma decisão que permite a chamada |
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.6.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade, medido na execução de CI da revisão, é o [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality).
+Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade da versão 3.0.0 é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1; o registro de qualidade distingue as verificações medidas da publicação final.
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, nível 1 |
 | OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
 | Códigos de erro | EX 1500–1599 |
 
 ## Compatibilidade
 
-Todo tipo público é `@api`: dentro da 2.x, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela.
+Todo tipo público é `@api`: dentro de uma linha major, uma release não remove nem renomeia um tipo, um método público, uma propriedade pública, uma constante ou um caso de enum, e não muda uma assinatura de um jeito que quebre quem chama (Spec 4.5.0 §32.3). Os códigos EX_1500–EX_1506 fazem parte dessa promessa. Os textos das mensagens e as linhas do `CODE-BLOCKS.md` não fazem. A [ADR-004](docs/adr/ADR-004-compatibility-promise.md) registra a promessa e o que fica fora dela. A versão 3.0.0 torna privados os construtores das exceções concretas e substitui as duas classes com múltiplos códigos por uma classe por código. As bases e suas assinaturas permanecem inalteradas.
 
 ## Atualização
 
-A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
+Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
 
 ## Desenvolvimento
 
 O pacote não mantém ferramentas de QA no `require-dev`. O [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) instala as ferramentas fixadas no `devkit.php` em `.kcode/` (ignorado pelo git) e roda as configs deste repositório (`'root_configs' => true`).
 
-Instale o `kcode` uma vez (PHP 8.4+), conferindo o SHA-256 da release:
-
-```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.6.0/kcode.phar
-echo "2fde049d8798d5543fae4a3bea3b27b962d886578d68f8545a46049871d2d726  kcode.phar" | sha256sum -c -
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
-```
+Instale a [release admitida DevKit 1.14.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), seguindo o [procedimento de verificação destinado ao consumidor](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Utilize a tag assinada, o commit de origem, o digest do PHAR e o digest do atestado fixados no [CI](.github/workflows/ci.yml); a verificação da assinatura e do atestado de build é obrigatória antes da instalação. O [instalador](tools/ci/install-admitted-devkit.sh) do CI realiza essas verificações com um verificador independente fixado.
 
 Na raiz do repositório:
 
@@ -359,7 +461,7 @@ Na raiz do repositório:
 composer install            # só o kariricode/contract
 kcode init                  # instala o toolchain fixado em .kcode/
 composer check              # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
-kcode spec:check            # a configuração que a KaririCode Specification 4.6.0 pede
+kcode spec:check            # verifica a Specification 4.10.1 embutida; declaração verificada permanece 4.8.1
 kcode docs:examples:run     # todos os exemplos PHP dos READMEs, de docs/ e dos docblocks
 composer security           # auditoria do runtime e do toolchain, busca de segredos
 composer sbom               # SBOM CycloneDX 1.5

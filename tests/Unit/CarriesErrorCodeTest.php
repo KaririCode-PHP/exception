@@ -12,10 +12,13 @@ use KaririCode\Exception\Tests\Fixture\InvoiceFactory;
 use KaririCode\Exception\Tests\Fixture\LedgerUnavailableException;
 use KaririCode\Exception\Tests\Fixture\LegacyInvoiceException;
 use KaririCode\Exception\Tests\Fixture\NegativeAmountException;
+use KaririCode\Exception\Tests\Fixture\PrefixProbe;
+use KaririCode\Exception\Tests\Fixture\ProbePrefixCode;
 use KaririCode\Exception\Tests\Fixture\StringBackedCode;
 use KaririCode\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +62,7 @@ final class CarriesErrorCodeTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function onlyTheBaseWritesTheErrorCode(): void
     {
         $exception = NegativeAmountException::belowZero();
@@ -119,9 +123,44 @@ final class CarriesErrorCodeTest extends TestCase
 
     #[Test]
     #[DataProvider('unsafeCharacters')]
+    #[Group('fail-closed')]
     public function neutralisesTextThatCouldForgeALogLine(string $text, string $expected): void
     {
         self::assertSame('[IV_7200] ' . $expected, NegativeAmountException::withText($text)->getMessage());
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function everySpecifiedControlIsNeutralisedWithoutBreakingJson(): void
+    {
+        $codePoints = [...range(0x00, 0x1F), ...range(0x7F, 0x9F), 0x61C, 0x200E, 0x200F,
+            ...range(0x2028, 0x202E), ...range(0x2066, 0x2069)];
+
+        foreach ($codePoints as $codePoint) {
+            $character = json_decode(sprintf('"\u%04x"', $codePoint), flags: JSON_THROW_ON_ERROR);
+            self::assertIsString($character);
+            $message = NegativeAmountException::withText('a' . $character . 'b')->getMessage();
+
+            self::assertStringNotContainsString($character, $message);
+            self::assertSame($message, json_decode(json_encode($message, JSON_THROW_ON_ERROR), flags: JSON_THROW_ON_ERROR));
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aMalformedPrefixCannotForgeALineOrBreakJson(): void
+    {
+        $previous = PrefixProbe::$prefix;
+
+        try {
+            PrefixProbe::$prefix = "PP\n\u{202E}\xC3\x28";
+            $message = LedgerUnavailableException::coded(ProbePrefixCode::Only)->getMessage();
+
+            self::assertSame("[PP\\n\\u202e\u{FFFD}(_7200] Coded.", $message);
+            self::assertSame($message, json_decode(json_encode($message, JSON_THROW_ON_ERROR), flags: JSON_THROW_ON_ERROR));
+        } finally {
+            PrefixProbe::$prefix = $previous;
+        }
     }
 
     /**
@@ -247,6 +286,7 @@ final class CarriesErrorCodeTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aQuotedIdentifierStaysSafeInsideTheMessage(): void
     {
         $name = NegativeAmountException::quoted("store\u{202E}1\n");

@@ -9,7 +9,7 @@ use Throwable;
 /**
  * What every exception built on this package carries: a case of the
  * component's ErrorCode enum, the matching getCode(), and a message that is
- * safe to write to a log. The six family bases use it. A component that
+ * safe to write to a log. The eleven family bases use it. A component that
  * keeps its own abstract root class, one that extends an SPL exception, can
  * use it there instead of extending a base.
  *
@@ -56,9 +56,22 @@ use Throwable;
  *     }
  * }
  *
- * final class LedgerTimeoutException extends InvoiceFailure {}
+ * final class LedgerTimeoutException extends InvoiceFailure
+ * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::LedgerUnreachable, "The ledger timed out.\n[ERROR] forged");
+ *     }
  *
- * $e = new LedgerTimeoutException(InvoiceCode::LedgerUnreachable, "The ledger timed out.\n[ERROR] forged");
+ *     public static function timedOut(): self
+ *     {
+ *         return new self();
+ *     }
+ * }
+ *
+ * assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
+ *
+ * $e = LedgerTimeoutException::timedOut();
  *
  * assert($e->getCode() === 7250);
  * assert($e->getMessage() === '[IV_7250] The ledger timed out.\n[ERROR] forged');

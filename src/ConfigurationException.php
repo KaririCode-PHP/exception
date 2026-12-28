@@ -31,11 +31,18 @@ use Throwable;
  *
  * final class TaxRateException extends ConfigurationException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::TaxRateUnset, 'Set invoice.tax_rate before issuing invoices.');
+ *     }
+ *
  *     public static function unset(): self
  *     {
- *         return new self(InvoiceCode::TaxRateUnset, 'Set invoice.tax_rate before issuing invoices.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(TaxRateException::class))->getConstructor()->isPrivate());
  *
  * $e = TaxRateException::unset();
  *

@@ -7,10 +7,13 @@ namespace KaririCode\Exception\Tests\Unit;
 use KaririCode\Exception\CarriesErrorCode;
 use KaririCode\Exception\CodeBlock;
 use KaririCode\Exception\ConfigurationException;
+use KaririCode\Exception\ErrorCodeNotIntBackedException;
+use KaririCode\Exception\ErrorCodeOutsideBlockException;
 use KaririCode\Exception\ErrorCodeTable;
 use KaririCode\Exception\ExceptionCode;
 use KaririCode\Exception\InvalidCodeBlockException;
-use KaririCode\Exception\InvalidErrorCodeTableException;
+use KaririCode\Exception\InvalidErrorCodePrefixException;
+use KaririCode\Exception\NotAnErrorCodeException;
 use KaririCode\Exception\Tests\Fixture\BelowBlockCode;
 use KaririCode\Exception\Tests\Fixture\EmptyCode;
 use KaririCode\Exception\Tests\Fixture\InvertedBlockCode;
@@ -24,13 +27,17 @@ use KaririCode\Exception\Tests\Fixture\StringBackedCode;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ErrorCodeTable::class)]
-#[CoversClass(InvalidErrorCodeTableException::class)]
+#[CoversClass(ErrorCodeNotIntBackedException::class)]
+#[CoversClass(ErrorCodeOutsideBlockException::class)]
+#[CoversClass(InvalidErrorCodePrefixException::class)]
+#[CoversClass(NotAnErrorCodeException::class)]
 #[UsesClass(CodeBlock::class)]
 #[UsesClass(ConfigurationException::class)]
 #[UsesClass(ExceptionCode::class)]
@@ -98,22 +105,24 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('invalidPrefixes')]
+    #[Group('fail-closed')]
     public function rejectsOtherPrefixShapes(string $prefix): void
     {
         PrefixProbe::$prefix = $prefix;
 
-        $this->expectExceptionObject(InvalidErrorCodeTableException::invalidPrefix(ProbePrefixCode::class));
+        $this->expectExceptionObject(InvalidErrorCodePrefixException::invalidPrefix(ProbePrefixCode::class));
 
         new ErrorCodeTable(ProbePrefixCode::class);
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsALowercasePrefixWithItsOwnCode(): void
     {
         try {
             new ErrorCodeTable(LowercasePrefixCode::class);
             self::fail('The table was accepted.');
-        } catch (InvalidErrorCodeTableException $exception) {
+        } catch (InvalidErrorCodePrefixException $exception) {
             self::assertSame(1502, $exception->getCode());
             self::assertSame(
                 '[EX_1502] The prefix of KaririCode\Exception\Tests\Fixture\LowercasePrefixCode must be a capital letter followed by 1 to 3 capital letters or digits.',
@@ -136,12 +145,13 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('notErrorCodes')]
+    #[Group('fail-closed')]
     public function rejectsAnythingButAnErrorCodeEnumWithoutRepeatingIt(string $name): void
     {
         try {
             new ErrorCodeTable($name);
             self::fail('The table was accepted.');
-        } catch (InvalidErrorCodeTableException $exception) {
+        } catch (NotAnErrorCodeException $exception) {
             self::assertSame(1501, $exception->getCode());
             self::assertSame(ExceptionCode::NotAnErrorCode, $exception->errorCode);
             self::assertSame(
@@ -152,12 +162,13 @@ final class ErrorCodeTableTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAStringBackedTable(): void
     {
         try {
             new ErrorCodeTable(StringBackedCode::class);
             self::fail('The table was accepted.');
-        } catch (InvalidErrorCodeTableException $exception) {
+        } catch (ErrorCodeNotIntBackedException $exception) {
             self::assertSame(1503, $exception->getCode());
             self::assertSame(
                 '[EX_1503] KaririCode\Exception\Tests\Fixture\StringBackedCode must be backed by int, because getCode() returns the case value.',
@@ -177,12 +188,13 @@ final class ErrorCodeTableTest extends TestCase
 
     #[Test]
     #[DataProvider('strayCases')]
+    #[Group('fail-closed')]
     public function rejectsACaseOutsideTheBlock(string $enum, string $case): void
     {
         try {
             new ErrorCodeTable($enum);
             self::fail('The table was accepted.');
-        } catch (InvalidErrorCodeTableException $exception) {
+        } catch (ErrorCodeOutsideBlockException $exception) {
             self::assertSame(1504, $exception->getCode());
             self::assertSame(
                 sprintf('[EX_1504] Case %s::%s lies outside the block that %s declares.', $enum, $case, $enum),
@@ -192,6 +204,7 @@ final class ErrorCodeTableTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAnInvalidBlock(): void
     {
         $this->expectException(InvalidCodeBlockException::class);

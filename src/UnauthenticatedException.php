@@ -30,11 +30,18 @@ use Throwable;
  *
  * final class SessionExpiredException extends UnauthenticatedException
  * {
+ *     private function __construct()
+ *     {
+ *         parent::__construct(InvoiceCode::SessionExpired, 'The session expired after the idle timeout.');
+ *     }
+ *
  *     public static function afterIdleTimeout(): self
  *     {
- *         return new self(InvoiceCode::SessionExpired, 'The session expired after the idle timeout.');
+ *         return new self();
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(SessionExpiredException::class))->getConstructor()->isPrivate());
  *
  * $e = SessionExpiredException::afterIdleTimeout();
  *

@@ -9,7 +9,7 @@ use BackedEnum;
 /**
  * The error codes of one component, declared once as an int-backed enum
  * whose cases sit inside the block the component holds in the ecosystem
- * registry (docs/CODE-BLOCKS.md). An exception built on this package
+ * registry (CODE-BLOCKS.md). An exception built on this package
  * carries one case: getCode() returns its value and the message opens with
  * `[PREFIX_value]`, so logs stay greppable across components.
  *

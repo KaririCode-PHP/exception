@@ -41,19 +41,16 @@ namespace KaririCode\Exception;
  */
 final class InvalidCodeBlockException extends ConfigurationException
 {
-    /**
-     * @deprecated 2.2.0 Private in 3.0.0: build it through its named constructors (Specification 4.8.0 §8.4; ADR-006).
-     */
-    public function __construct(ErrorCode $errorCode, string $message, ?\Throwable $previous = null)
+    private function __construct()
     {
-        parent::__construct(errorCode: $errorCode, message: $message, previous: $previous);
+        parent::__construct(
+            ExceptionCode::InvalidCodeBlock,
+            'A code block runs from first to last inside 1000-9999, with first <= last.',
+        );
     }
 
     public static function invalidBounds(): self
     {
-        return new self(
-            ExceptionCode::InvalidCodeBlock,
-            'A code block runs from first to last inside 1000-9999, with first <= last.',
-        );
+        return new self();
     }
 }

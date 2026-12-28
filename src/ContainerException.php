@@ -31,11 +31,18 @@ use Throwable;
  *
  * final class GatewayUnbuildableException extends ContainerException
  * {
+ *     private function __construct(\Throwable $previous)
+ *     {
+ *         parent::__construct(InvoiceCode::GatewayUnbuildable, 'The payment gateway factory failed.', $previous);
+ *     }
+ *
  *     public static function factoryFailed(\Throwable $previous): self
  *     {
- *         return new self(InvoiceCode::GatewayUnbuildable, 'The payment gateway factory failed.', $previous);
+ *         return new self($previous);
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(GatewayUnbuildableException::class))->getConstructor()->isPrivate());
  *
  * $cause = new \LogicException('The gateway needs an API key.');
  * $e = GatewayUnbuildableException::factoryFailed($cause);

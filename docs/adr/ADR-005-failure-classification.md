@@ -45,9 +45,13 @@ service identifier in the text.
    line or a GraphQL `extensions.code` carries (`NOT_FOUND`,
    `RESOURCE_EXHAUSTED`). `Category::of()` reads types only:
    - the faults of the server come first, so a Throwable with two families
-     fails closed: `ContainerFailure`, `Configuration`, the subfamilies of
-     `Runtime`, `Runtime`, then `Unauthenticated`, `PermissionDenied`,
-     `NotFound`, `Protocol`, `Validation`. `PermissionDenied` before
+     fails closed: `ContainerFailure`, `Configuration`, `DeadlineExceeded`,
+     `Conflict`, `ResourceExhausted`, `Runtime`, then `Unauthenticated`,
+     `PermissionDenied`. `DeadlineExceeded` precedes the client-fault
+     Runtime subfamilies for contradictory implementations; those
+     subfamilies still precede the Runtime parent they extend. Precedence
+     among the remaining client families is unchanged: `NotFound`,
+     `Protocol`, `Validation`. `PermissionDenied` before
      `NotFound` follows AIP-193: permission is checked before existence;
    - a Throwable that implements PSR-11's `ContainerExceptionInterface` is
      `ContainerFailure`, found by the interface's name, so the package does
@@ -64,7 +68,9 @@ service identifier in the text.
    constructors: `of(Throwable)`, `invalid(ValidationResult)` and
    `rateLimited(RateLimitDecision)`. The last two throw
    `InvalidFailureException` (EX_1505, EX_1506) for an outcome that is not
-   a failure.
+   a failure. In 3.0.0, ADR-006 replaces this multi-code
+   class with `ValidResultIsNoFailureException` and
+   `AllowedDecisionIsNoFailureException`, preserving the codes and family.
 
 4. **The text follows decision 3 of Specification ADR-001.**
    - A `ClientSafe` text, except for `Runtime` itself, `Configuration`,

@@ -6,12 +6,16 @@ namespace KaririCode\Exception\Tests\Unit;
 
 use Closure;
 use KaririCode\Contract\Exception\ClientSafe;
+use KaririCode\Contract\Exception\Conflict;
+use KaririCode\Contract\Exception\DeadlineExceeded;
+use KaririCode\Contract\Exception\ResourceExhausted;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Validation;
 use KaririCode\Contract\Resilience\CallNotPermittedException;
 use KaririCode\Contract\Resilience\RateLimitDecision;
 use KaririCode\Contract\Result\ValidationError;
 use KaririCode\Contract\Result\ValidationResult;
+use KaririCode\Exception\AllowedDecisionIsNoFailureException;
 use KaririCode\Exception\CarriesErrorCode;
 use KaririCode\Exception\Category;
 use KaririCode\Exception\ConfigurationException;
@@ -20,7 +24,6 @@ use KaririCode\Exception\ContainerException;
 use KaririCode\Exception\DeadlineExceededException;
 use KaririCode\Exception\ExceptionCode;
 use KaririCode\Exception\Failure;
-use KaririCode\Exception\InvalidFailureException;
 use KaririCode\Exception\NotFoundException;
 use KaririCode\Exception\PermissionDeniedException;
 use KaririCode\Exception\ProtocolException;
@@ -41,8 +44,10 @@ use KaririCode\Exception\Tests\Fixture\TenantSuspendedException;
 use KaririCode\Exception\Tests\Fixture\TokenRejectedException;
 use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
+use KaririCode\Exception\ValidResultIsNoFailureException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -50,7 +55,8 @@ use PHPUnit\Framework\TestCase;
 use Throwable;
 
 #[CoversClass(Failure::class)]
-#[CoversClass(InvalidFailureException::class)]
+#[CoversClass(AllowedDecisionIsNoFailureException::class)]
+#[CoversClass(ValidResultIsNoFailureException::class)]
 #[UsesClass(Category::class)]
 #[UsesClass(ExceptionCode::class)]
 #[UsesClass(ValidationException::class)]
@@ -158,6 +164,7 @@ final class FailureTest extends TestCase
      */
     #[Test]
     #[DataProvider('serverFaults')]
+    #[Group('fail-closed')]
     public function aFaultOfTheServerDropsItsCodeButKeepsItsCause(Closure $build): void
     {
         $error = $build();
@@ -166,6 +173,33 @@ final class FailureTest extends TestCase
         self::assertNull($failure->code);
         self::assertSame($error, $failure->cause);
         self::assertStringNotContainsString('[IV_', $failure->message);
+    }
+
+    /** @return iterable<string, array{Closure(): Throwable}> */
+    public static function contradictoryRuntimeSubfamilies(): iterable
+    {
+        yield 'conflict and deadline exceeded' => [static fn(): Throwable => new class ('[IV_7200] Internal failure.') extends \RuntimeException implements Conflict, DeadlineExceeded {}];
+        yield 'resource exhausted and deadline exceeded' => [static fn(): Throwable => new class ('[IV_7200] Internal failure.') extends \RuntimeException implements ResourceExhausted, DeadlineExceeded {
+            public ?int $retryAfterSeconds {
+                get => 7;
+            }
+        }];
+    }
+
+    /** @param Closure(): Throwable $build */
+    #[Test]
+    #[DataProvider('contradictoryRuntimeSubfamilies')]
+    #[Group('fail-closed')]
+    public function aContradictoryRuntimeSubfamilyKeepsTheServerClassification(Closure $build): void
+    {
+        $error = $build();
+        $failure = Failure::of($error);
+
+        self::assertSame(Category::DeadlineExceeded, $failure->category);
+        self::assertFalse($failure->category->isClientFault());
+        self::assertSame('The operation did not finish in time.', $failure->message);
+        self::assertNull($failure->code);
+        self::assertSame($error, $failure->cause);
     }
 
     #[Test]
@@ -179,6 +213,7 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aClientSafeTextIsShownForADeadlineButNotForRuntimeItself(): void
     {
         $late = new class (InvoiceCode::LedgerTimedOut, 'Ledger at 10.0.0.7 took 5 s.') extends DeadlineExceededException implements ClientSafe {
@@ -233,6 +268,7 @@ final class FailureTest extends TestCase
      */
     #[Test]
     #[DataProvider('clientSafeServerFaults')]
+    #[Group('fail-closed')]
     public function aClientSafeTextNeverReplacesTheGenericTextOfAFaultOfTheServer(Closure $build): void
     {
         self::assertSame('The server could not complete the request.', Failure::of($build())->message);
@@ -270,9 +306,10 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aValidResultIsNoFailure(): void
     {
-        $this->expectException(InvalidFailureException::class);
+        $this->expectException(ValidResultIsNoFailureException::class);
         $this->expectExceptionCode(1505);
         $this->expectExceptionMessage('[EX_1505] A validation failure is built from a result that is not valid; this one has no error.');
 
@@ -294,9 +331,10 @@ final class FailureTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAllowedDecisionIsNoFailure(): void
     {
-        $this->expectException(InvalidFailureException::class);
+        $this->expectException(AllowedDecisionIsNoFailureException::class);
         $this->expectExceptionCode(1506);
         $this->expectExceptionMessage('[EX_1506] A rate-limit failure is built from a decision that denies the call; this one allows it.');
 

@@ -31,11 +31,18 @@ use Throwable;
  *
  * final class LedgerUnavailableException extends RuntimeException
  * {
+ *     private function __construct(\Throwable $previous)
+ *     {
+ *         parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+ *     }
+ *
  *     public static function unreachable(\Throwable $previous): self
  *     {
- *         return new self(InvoiceCode::LedgerUnreachable, 'The ledger store is unreachable.', $previous);
+ *         return new self($previous);
  *     }
  * }
+ *
+ * assert((new \ReflectionClass(LedgerUnavailableException::class))->getConstructor()->isPrivate());
  *
  * $e = LedgerUnavailableException::unreachable(new \RuntimeException('Connection refused.'));
  *

@@ -4,6 +4,51 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] — 2026-12-27
+
+### Breaking changes
+
+- Complete ADR-006: make the seven concrete exceptions' constructors
+  private, and split the two multi-code classes into one final class per
+  existing error code. Error-code enum values, families, messages and
+  abstract family constructor signatures are unchanged. See UPGRADE.md.
+
+### Added
+
+- Bind the existing rejection and redaction checks to a fail-closed
+  security group; exercise every specified control character and a malformed
+  prefix, and document the security boundary and supply-chain obligations.
+
+- Reserve the four AI component code blocks in the registry: MCP 5600–5699,
+  AIP 5700–5799, AIA 5800–5899 and AIK 5900–5999. These are claims,
+  not evidence of released runtimes or allocated individual failures.
+- Conformance checks preserve the exact four package, prefix and range
+  assignments while permitting a verified release to change their status.
+
+### Changed
+
+- Adopt the signed, admitted DevKit 1.14.0 and its first-party E-099
+  cognitive complexity checks without weakening the existing thresholds.
+  Remove the abandoned cognitive complexity tool from the engineering lock.
+
+- Review against signed Specification 4.10.3, with the admitted DevKit 1.14.0
+  toolchain carrying the 4.10.1 rules. The previously verified Specification
+  4.8.1 declaration and existing ARFA/ASVS levels are unchanged.
+
+### Fixed
+
+- Preserve server-fault precedence when an invalid Throwable implements
+  contradictory Runtime subfamilies. DeadlineExceeded now takes precedence
+  over Conflict and ResourceExhausted, while all valid single-family
+  classifications and public API signatures remain unchanged.
+- Document owner-approved, risk-based vulnerability remediation targets
+  and maintain private handling, escalation and review of exceptions.
+
+No runtime dependency constraint changes. The approved concrete exception
+types and constructors are the only breaking public API changes. Developer
+examples and the upgrade guide teach the same private, fixed-code constructors
+and exact factory arguments.
+
 ## [2.2.2] — 2026-12-18
 
 The registry of code blocks as it stands after the releases of

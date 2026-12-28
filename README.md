@@ -58,10 +58,76 @@ It depends on PHP 8.4 and `kariricode/contract` only, so any component can use i
 ## Installation
 
 ```bash
-composer require kariricode/exception
+composer require kariricode/exception:^3.0
 ```
 
+This branch prepares version 3.0.0. Use the installation constraint above
+after the signed release is published; to evaluate the candidate, install
+the locked dependencies in the checked-out branch.
+
 ## Usage
+
+### Quickstart
+
+From your Composer project root, save the following complete program as
+quickstart.php and run php quickstart.php. It declares a component error code,
+throws a fixed-code exception, and handles it by its contract family.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once 'vendor/autoload.php';
+
+use KaririCode\Exception\CodeBlock;
+use KaririCode\Exception\ErrorCode;
+use KaririCode\Exception\ValidationException;
+
+enum QuickstartCode: int implements ErrorCode
+{
+    case InvalidAmount = 7200;
+
+    public static function prefix(): string
+    {
+        return 'IV';
+    }
+
+    public static function block(): CodeBlock
+    {
+        return new CodeBlock(7200, 7299);
+    }
+}
+
+final class InvalidAmountException extends ValidationException
+{
+    private function __construct()
+    {
+        parent::__construct(
+            errorCode: QuickstartCode::InvalidAmount,
+            message: 'An invoice amount cannot be negative.',
+        );
+    }
+
+    public static function belowZero(): self
+    {
+        return new self();
+    }
+}
+
+try {
+    throw InvalidAmountException::belowZero();
+} catch (\KaririCode\Contract\Exception\Validation $failure) {
+    assert($failure->getCode() === 7200);
+    assert($failure->getMessage() === '[IV_7200] An invoice amount cannot be negative.');
+
+    echo $failure->getMessage(), PHP_EOL;
+}
+```
+
+The program prints [IV_7200] An invoice amount cannot be negative. The
+example uses the reserved documentation block, not a new registry claim.
+Use your own registered component block in production.
 
 ### Declare your codes
 
@@ -113,6 +179,8 @@ final class NegativeAmountException extends ValidationException
     }
 }
 
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
+
 final class InvoiceNotFoundException extends NotFoundException
 {
     private function __construct(string $rule)
@@ -126,6 +194,8 @@ final class InvoiceNotFoundException extends NotFoundException
     }
 }
 
+assert((new \ReflectionClass(InvoiceNotFoundException::class))->getConstructor()->isPrivate());
+
 final class LedgerUnavailableException extends RuntimeException
 {
     private function __construct(string $rule, \Throwable $previous)
@@ -138,6 +208,8 @@ final class LedgerUnavailableException extends RuntimeException
         return new self('The ledger store is unreachable.', $previous);
     }
 }
+
+assert((new \ReflectionClass(LedgerUnavailableException::class))->getConstructor()->isPrivate());
 ```
 
 Build it where it is thrown, `throw NegativeAmountException::belowZero();`: the exception reports the line that called the named constructor, and a helper that built it elsewhere would hide which failure it is.
@@ -244,7 +316,7 @@ In a PHPUnit conformance test, the same construction goes inside a test method. 
 Every family base builds the message through `CarriesErrorCode`:
 
 - `[PREFIX_code] text`: greppable across components.
-- C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional controls become escapes (`\n`, `‮`): a newline smuggled into a message cannot start a forged log line (CWE-117), and an override cannot reverse what an operator reads.
+- C0 and C1 controls, DEL, U+2028/U+2029 and the bidirectional controls become escapes (`\n`, `\u202e`): a newline smuggled into a message cannot start a forged log line (CWE-117), and an override cannot reverse what an operator reads.
 - Invalid UTF-8 becomes U+FFFD, so JSON log encoders never fail on a message.
 - `self::quote($name)` renders an identifier as a JSON literal capped at 128 characters, for the names that help an operator (a store, a route, a circuit):
 
@@ -253,11 +325,18 @@ use KaririCode\Exception\NotFoundException;
 
 final class StoreNotFoundException extends NotFoundException
 {
+    private function __construct(string $name)
+    {
+        parent::__construct(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+    }
+
     public static function unknownStore(string $name): self
     {
-        return new self(InvoiceCode::InvoiceMissing, sprintf('No store is registered as %s.', self::quote($name)));
+        return new self($name);
     }
 }
+
+assert((new \ReflectionClass(StoreNotFoundException::class))->getConstructor()->isPrivate());
 
 $e = StoreNotFoundException::unknownStore("ledger\n[ERROR] forged");
 
@@ -278,11 +357,18 @@ interface InvoiceException extends ExceptionInterface {}
 
 final class NegativeAmountException extends ValidationException implements InvoiceException
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+    }
+
     public static function belowZero(): self
     {
-        return new self(InvoiceCode::AmountBelowZero, 'An invoice amount cannot be negative.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(NegativeAmountException::class))->getConstructor()->isPrivate());
 
 assert(NegativeAmountException::belowZero() instanceof InvoiceException);
 ```
@@ -308,11 +394,18 @@ abstract class InvoiceFailure extends \RuntimeException implements ExceptionInte
 
 final class LedgerTimeoutException extends InvoiceFailure
 {
+    private function __construct()
+    {
+        parent::__construct(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+    }
+
     public static function timedOut(): self
     {
-        return new self(InvoiceCode::LedgerUnreachable, 'The ledger store timed out.');
+        return new self();
     }
 }
+
+assert((new \ReflectionClass(LedgerTimeoutException::class))->getConstructor()->isPrivate());
 
 assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledger store timed out.');
 ```
@@ -329,23 +422,23 @@ assert(LedgerTimeoutException::timedOut()->getMessage() === '[IV_7250] The ledge
 
 ## Errors
 
-All three exceptions extend `ConfigurationException`: a broken code table, or an edge that builds a failure from an outcome that is not one, is a set-up error found by tests.
+All seven exceptions extend `ConfigurationException`: a broken code table, or an edge that builds a failure from an outcome that is not one, is a set-up error found by tests.
 
 | Code | Exception | Thrown when |
 |---|---|---|
 | EX_1500 | `InvalidCodeBlockException` | a `CodeBlock` gets reversed bounds or bounds outside 1000–9999 |
-| EX_1501 | `InvalidErrorCodeTableException` | the class given to `ErrorCodeTable` is not an `ErrorCode` enum |
-| EX_1502 | `InvalidErrorCodeTableException` | the prefix does not have the registry's shape |
-| EX_1503 | `InvalidErrorCodeTableException` | the enum is not int-backed |
-| EX_1504 | `InvalidErrorCodeTableException` | a case lies outside the enum's own block |
-| EX_1505 | `InvalidFailureException` | `Failure::invalid()` gets a result that is valid |
-| EX_1506 | `InvalidFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
+| EX_1501 | `NotAnErrorCodeException` | the class given to `ErrorCodeTable` is not an `ErrorCode` enum |
+| EX_1502 | `InvalidErrorCodePrefixException` | the prefix does not have the registry's shape |
+| EX_1503 | `ErrorCodeNotIntBackedException` | the enum is not int-backed |
+| EX_1504 | `ErrorCodeOutsideBlockException` | a case lies outside the enum's own block |
+| EX_1505 | `ValidResultIsNoFailureException` | `Failure::invalid()` gets a result that is valid |
+| EX_1506 | `AllowedDecisionIsNoFailureException` | `Failure::rateLimited()` gets a decision that allows the call |
 
-Build them through their named constructors: their public constructors are deprecated since 2.2.0 and private in 3.0.0, where each code also gets its own class ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+Build these seven exceptions through their named constructors: each has one fixed code and a private constructor in 3.0.0, implementing the transition approved in [ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The 3.0.0 quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration; the quality record distinguishes measured gates from final release publication.
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -356,23 +449,17 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 ## Compatibility
 
-Every public type is `@api`: within 2.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Deprecated in 2.2.0, for 3.0.0: the public constructors of the three exceptions of the package ([ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md)).
+Every public type is `@api`: within a major release line, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (Spec 4.5.0 §32.3). The error codes EX_1500–EX_1506 are part of that promise. Message texts and the rows of `CODE-BLOCKS.md` are not. [ADR-004](docs/adr/ADR-004-compatibility-promise.md) records the promise and what it leaves out. Version 3.0.0 implements the deprecation announced in 2.2.0: the concrete exception constructors are private and the two multi-code exception types are replaced by one type per code. Family bases, code enum values and their constructor signatures remain unchanged, including the optional retry-after argument on ResourceExhaustedException.
 
 ## Upgrading
 
-2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
+For the 2.x to 3.0 migration and exact catch/factory mapping, see [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). 2.0.0 replaces the whole 1.x API (25 domain classes, `AbstractException`, `getContext()`); see [UPGRADE.md](UPGRADE.md). 1.x stays installable with `^1.2`.
 
 ## Development
 
 The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install `kcode` once (PHP 8.4+), checking the release's SHA-256:
-
-```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
-sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
-```
+Install the admitted [DevKit 1.14.0 release](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), following its [consumer verification procedure](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Use the exact signed tag, source commit, PHAR digest and attestation bundle digest pinned in [CI](.github/workflows/ci.yml); verification of the tag signature and build attestation is required before installation. The CI [installer](tools/ci/install-admitted-devkit.sh) performs these checks with a pinned independent verifier.
 
 From the repository root:
 
@@ -380,7 +467,7 @@ From the repository root:
 composer install            # kariricode/contract only
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, complexity, both suites, mutation
-kcode spec:check            # the configuration KaririCode Specification 4.8.1 asks for
+kcode spec:check            # check against embedded Specification 4.10.1; retained verification declaration is 4.8.1
 kcode docs:examples:run     # every PHP example of the READMEs, docs/ and the docblocks
 composer security           # audit of the runtime and the toolchain, secret scan
 composer sbom               # CycloneDX 1.5 SBOM

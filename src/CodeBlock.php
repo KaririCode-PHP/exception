@@ -6,7 +6,7 @@ namespace KaririCode\Exception;
 
 /**
  * The run of four-digit error codes the ecosystem registry
- * (docs/CODE-BLOCKS.md) assigns to one component, such as 8300–8399 for the
+ * (CODE-BLOCKS.md) assigns to one component, such as 8300–8399 for the
  * rate limiter. An edge or a log query identifies a failure by its contract
  * family plus getCode() (Spec V4.3.3 §8.4), which holds only while the
  * blocks of different components stay disjoint; overlaps() is that check.
@@ -34,7 +34,7 @@ namespace KaririCode\Exception;
  * References: KaririCode Spec V4.3.3 §6 (value objects) and §8.4; ADR-002.
  *
  * @api
- * @see https://github.com/KaririCode-PHP/exception/blob/main/docs/CODE-BLOCKS.md
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  */
 final readonly class CodeBlock
 {

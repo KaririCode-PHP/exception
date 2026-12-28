@@ -42,7 +42,7 @@ imported; **reserved**: kept free on purpose.
 | Block | Prefix | Package | Status | Notes |
 |---|---|---|---|---|
 | 1000–1499 | AP | kariricode/async-primitives | released | 4.1.0 (AP_1000–AP_1450): retry and fallback, pools, time limits, process signals, configuration; 1300–1399 reserved for runtime detection |
-| 1500–1599 | EX | kariricode/exception | released | 2.0.0: mistakes in a code table (`ExceptionCode`); 2.1.0 adds EX_1505–EX_1506, a failure built from an outcome that is not one |
+| 1500–1599 | EX | kariricode/exception | released | 2.0.0: mistakes in a code table (`ExceptionCode`); 2.1.0 adds EX_1505–EX_1506, a failure built from an outcome that is not one; 3.0.0 assigns each existing code its own final class (ADR-006) |
 | 1600–1699 | SSE | kariricode/sse | released | 6.0.1 (SSE_1600–SSE_1630): event fields, configuration, the output stream, the router normalizer; one final class per code since 6.0.0 (sse ADR-007); the codes date from 4.0.0 |
 | 1700–1799 | HTTP | kariricode/http | released | 6.0.1 (HTTP_1700–HTTP_1766): message arguments, URIs, streams, uploaded files, the SAPI emitter, configuration; one final class per code since 6.0.0 (http ADR-009); the codes date from 4.0.0 |
 | 1800–1899 | WS | kariricode/websocket | released | 4.0.0 (WS_1800–WS_1870): frames and close payloads from the peer, the opening handshake, messages the application sends, connections and the server socket, configuration, the router normalizer; 6.0.0: one final class per code (websocket ADR-008): frames 1800–1814, the handshake 1820–1831, messages the application sends 1840–1845, the connection and the server 1850–1851, configuration 1860–1863, the normalizer 1870; 1840–1845 and 1870 become Configuration failures |
