@@ -17,7 +17,7 @@ applicable law. This policy is not permission to test any system.
 
 | Version | Supported |
 |---|---|
-| 3.x | yes, upon publication of the signed 3.0.0 release |
+| 3.x | yes |
 | 2.x | yes |
 | 1.x | no: superseded by 2.x (see UPGRADE.md) |
 
@@ -48,11 +48,11 @@ The threats below are hypotheses, not confirmed incidents.
 | Internal exception detail exposed in a public response (disclosure) | `Failure::of` uses generic text and removes codes for the tested server-fault families; `Category` classifies by type | An adapter must select only public fields; `cause` is retained for internal telemetry. Authors of `ClientSafe` messages must not embed sensitive data. Component authors must implement exactly one exception family, as the contract requires. Contradictory Runtime subfamilies cannot turn a server deadline into a client fault | 16.5.1 |
 | A malformed code table or non-failure passed as a failure (tampering) | Constructors reject prohibited code table shapes and invalid bounds; `Failure::invalid` and `rateLimited` refuse positive decisions | Applications must still enforce the actual transaction, authorisation and protocol controls; this package does not make those decisions | 16.5.3 |
 | Credentials, personal data or rejected inputs deliberately included by an author (disclosure) | The message guidance prohibits supplying those values; `quote()` is for non-sensitive identifiers only | The package cannot infer sensitivity or erase secrets that callers explicitly supply. The author and logging policy own this risk | 16.2.5 |
-| Substituted dependency, tool or published artifact (tampering) | Committed locks, audited dependency graphs, verified signed/attested DevKit installation, and signed release governance (§32) | Release admission and downstream supply-chain verification remain mandatory | §24.2, §32 |
+| Substituted dependency, tool or published artifact (tampering) | Committed locks, audited dependency graphs, verified signed/attested DevKit installation, and signed release governance (§32) | The consumer still verifies the signed tag and the artifacts it installs | §24.2, §32 |
 
 ## ASVS 5.0
 
-The package declares level 1; this candidate does not increase that level.
+The package declares level 1.
 V16 requirements below are level 2 controls with narrowly scoped component
 evidence. They are not declarations of application-wide ASVS compliance.
 
@@ -85,9 +85,8 @@ also runs the secret scans and fail-closed controls. The full G6 scan is
 
 The CI installer verifies the pinned signed DevKit tag, source revision,
 PHAR checksum and provenance before use. Generate the CycloneDX SBOM with
-`composer sbom`. A release requires the signed tag of the exact admitted
+`composer sbom`. A release requires the signed tag of the exact released
 revision and the applicable security, quality and supply-chain evidence.
-The current draft is not itself a released or admitted artifact.
 
 ## Handling reports
 
