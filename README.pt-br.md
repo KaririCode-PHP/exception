@@ -459,7 +459,7 @@ Todo tipo público é `@api`: dentro de uma linha major, uma release não remove
 
 ## Atualização
 
-Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
+A linha 2.x deixou de ser mantida; as tags existentes permanecem disponíveis para reprodutibilidade. Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
 
 ## Desenvolvimento
 
