@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformidade)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Classes-base para as famílias de exceção do kariricode/contract, com códigos registrados e mensagens seguras para log.
 
@@ -275,7 +276,7 @@ $response = respond(static fn (): array => throw InvoiceNotFoundException::forNu
 assert($response['status'] === 404);
 ```
 
-A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.3.3 §23.6).
+A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.11.0 §23.6).
 
 ### Uma falha para todo protocolo
 
@@ -443,11 +444,11 @@ As sete exceções estendem `ConfigurationException`: uma tabela de códigos que
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+Esta revisão declara a KaririCode Specification 4.11.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, nível 1 |
 | OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
 | Códigos de erro | EX 1500–1599 |
