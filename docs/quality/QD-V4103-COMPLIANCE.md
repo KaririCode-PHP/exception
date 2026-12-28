@@ -99,3 +99,35 @@ technical review. G4 retains
 the explicitly declared levels, not inferred higher levels. The release
 tag signature, final SBOM and publication verification are final promotion
 obligations (§32.2), not asserted by this candidate record.
+
+## Final candidate measurement (2026-12-28)
+
+**Measured component version:** 3.0.0. Source revision `760f49d2c32cc98c361bb714e4f6c98a852f37d1`,
+tree `504976de0782f9fe884138b223524253fca72d13`, Git archive SHA-256
+`998ae5d9c42428aeec743038db2b5024b443f480a8c4b031cdd5e5fc08df0b63`.
+
+- [Exact hosted CI](https://github.com/KaririCode-PHP/exception/actions/runs/52124856233)
+  passed every reported required job. 417 tests / 4,155 assertions; 47 executable examples (one illustrative); 191 direct mutation kills, 100% MSI and mutation coverage.
+- [Independent owner-governed G6 run](https://github.com/KaririCode-PHP/devkit/actions/runs/52214142091)
+  completed on this exact candidate using signed DevKit 1.14.2. All six
+  required providers completed with zero findings, every recorded exit
+  was zero, and the fail-closed group passed (69 tests / 374 assertions).
+- The owner-control revision was `572f8cf57cd3079cd3f070dc467e229f2178b372`;
+  the manifest SHA-256 was
+  `0d71d5c2398b66b4a68874bb40224d4e961f68efd9bfe8340511cde65200a3dc`.
+  All receipt manifest checksums and committed lock hashes were verified,
+  as were source, tree, configuration and policy. The admitted verifier
+  independently recomputed a valid passing decision for receipt SHA-256
+  `53f041010906bb78aec151896bde19b2afdcd3c1f4c9b0f0e0f04b03709c56d1`.
+- G2 content and G3 no-P0 remain manual, non-numerical reviewer
+  dispositions; earlier reviewed scope and the independently reviewed
+  documentation and runtime diff remain recorded above. No broader
+  certification of downstream implementations or previously unreviewed
+  paths is asserted. G4 retains the declared levels. Existing normative
+  compatibility dispositions remain unchanged.
+
+This is a documentation-only promotion successor of the exact measured
+candidate, not a self-referential claim. The final hosted CI, fresh
+revision-bound independent G6 evidence, signed tag, SBOM and publication
+verification are external promotion receipts and must be recorded against
+the final candidate and release.
