@@ -4,6 +4,26 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [3.0.1] — 2026-12-28
+
+### Changed
+
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+- SECURITY.md lists 3.x as supported without a condition: 3.0.0 is released.
+- The upgrade guide no longer says to wait for the 3.0.0 release.
+- The docblock of `ErrorCode` says what `ErrorCodeTable` checks: the backing
+  type, the block and the shape of the prefix. It does not check that the prefix
+  is unique, as the text said before.
+
 ## [3.0.0] — 2026-12-27
 
 ### Breaking changes

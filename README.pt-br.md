@@ -6,14 +6,20 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformidade)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Classes-base para as famílias de exceção do kariricode/contract, com códigos registrados e mensagens seguras para log.
+
+Todo componente acaba escrevendo o mesmo código de exceção: qual classe SPL estender, como numerar os erros, como impedir que um valor hostil forje uma linha de log e o que quem chamou pode ler. Este pacote faz essa parte uma vez só. Com ele você pode dar a um componente de faturamento ou de pagamento as próprias exceções numeradas, deixar uma borda HTTP, gRPC ou de console responder a qualquer falha a partir de uma classificação só, devolver todos os erros de campo de um formulário rejeitado e fazer um teste falhar quando um código de erro sai da sua faixa.
+
+Funciona em qualquer projeto PHP 8.4, com ou sem o KaririCode Framework, e não precisa de nenhum serviço em execução; a única dependência é o pacote de interfaces [kariricode/contract](https://github.com/KaririCode-PHP/contract).
 
 [English](README.md)
 
 ## Sumário
 
 - [Visão geral](#visão-geral)
+- [Recursos](#recursos)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação)
 - [Uso](#uso)
@@ -33,19 +39,29 @@ Classes-base para as famílias de exceção do kariricode/contract, com códigos
 
 ## Visão geral
 
-A KaririCode Spec V4.3.3 §8.4 pede que cada componente lance as próprias exceções, cada uma implementando uma das seis famílias do `kariricode/contract`, com um código numérico de um bloco que pertence ao componente. Os componentes fizeram isso à mão, cada um de um jeito: qual classe SPL estender, como marcar a mensagem com o código, como manter o valor rejeitado fora dela, como garantir que os códigos fiquem dentro do bloco. E ninguém manteve os blocos separados: sete pares de componentes disputavam os mesmos códigos.
+Uma falha tem uma família, que diz o que ela significa (entrada inválida, não encontrado, uma dependência fora do ar), e um código, que diz exatamente qual regra foi quebrada. O seu componente escreve uma classe final pequena por falha, sobre a base da família. A borda da aplicação lê a família e não precisa conhecer o componente.
 
-Este pacote faz a parte repetida uma vez só:
+| Você quer | Use | Veja |
+|---|---|---|
+| Lançar exceções com código a partir de um domínio ou de uma biblioteca | uma base de família e um enum `ErrorCode` | [Uma classe final por falha](#uma-classe-final-por-falha) |
+| Responder a qualquer `Throwable` em uma API, um worker ou um comando sem expor detalhes internos | `Failure::of()` | [Uma falha para todo protocolo](#uma-falha-para-todo-protocolo) |
+| Devolver todos os erros de campo de um formulário rejeitado | `Failure::invalid()` | [Uma falha para todo protocolo](#uma-falha-para-todo-protocolo) |
+| Dizer a quem passou do limite quanto tempo esperar | `Failure::rateLimited()` | [Uma falha para todo protocolo](#uma-falha-para-todo-protocolo) |
+| Pôr em uma mensagem um nome que veio de fora | `self::quote()` | [Mensagens seguras](#mensagens-seguras) |
+| Impedir que dois componentes usem o mesmo código | `ErrorCodeTable` e o registro | [Confira a tabela na sua suíte de conformidade](#confira-a-tabela-na-sua-suíte-de-conformidade) |
+| Capturar tudo o que um componente lança | uma interface marcadora, ou o trait na sua própria classe raiz | [Um tipo de captura para o componente inteiro](#um-tipo-de-captura-para-o-componente-inteiro) |
 
-| Peça | O que você recebe |
-|---|---|
-| Bases por família | `ValidationException`, `NotFoundException`, `ConfigurationException`, `ProtocolException`, `ContainerException`, `RuntimeException` e, desde a 2.1.0, `UnauthenticatedException`, `PermissionDeniedException`, `ConflictException`, `ResourceExhaustedException`, `DeadlineExceededException`: cada uma estende a classe SPL que o contract sugere e implementa só aquela família |
-| Classificação | `Category` e `Failure` (2.1.0): o que uma falha significa em qualquer borda de protocolo, o texto que quem chamou pode ler, o código, os erros por campo e a espera antes de repetir; uma classificação só para HTTP, gRPC, GraphQL, console e fila |
-| Códigos | um enum com valores inteiros por componente (`ErrorCode`); o PHP recusa valores repetidos, e o `ErrorCodeTable` confere prefixo e bloco no seu teste de conformidade |
-| Mensagens | `[IV_7250] The ledger store is unreachable.`, com caracteres de controle, separadores de linha e controles bidirecionais escapados e UTF-8 inválido substituído, para que nenhum valor forje uma linha de log |
-| Registro | [`CODE-BLOCKS.md`](CODE-BLOCKS.md): o bloco de cada componente, conferido no CI e distribuído com o pacote |
+Os limites de responsabilidade: o pacote do protocolo ou a aplicação transforma um `Failure` em resposta e escreve o log; na KaririCode, http, rest-api, graphql, grpc, websocket, sse, console e queue leem esta classificação. Capturar o que nenhuma borda capturou é trabalho do [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). As bases são opcionais: suas próprias classes podem implementar diretamente as interfaces do `kariricode/contract`, e o `Failure` as classifica do mesmo jeito.
 
-Depende só do PHP 8.4 e do `kariricode/contract`, então qualquer componente pode usá-lo sem criar ciclo. O uso é opcional: implementar as famílias do contract nas suas próprias classes continua conforme.
+## Recursos
+
+- **[Onze bases de família](#capture-por-família-na-borda).** Validação, protocolo, não encontrado, não autenticado, permissão negada, conflito, recurso esgotado, prazo excedido, runtime, configuração e falha do contêiner. Cada uma estende uma exceção SPL adequada, então um `catch` do tipo SPL continua funcionando. Conflito, cota esgotada e prazo excedido também são falhas de runtime.
+- **[Uma classificação só](#uma-falha-para-todo-protocolo).** Doze categorias: uma por família, e `Internal` para um `Throwable` sem nenhuma. `Category` também diz se quem chamou pode agir sobre a falha. Quando um `Throwable` mistura uma falha do servidor com uma de quem chamou, vale a do servidor.
+- **[Texto para quem chamou, causa para os logs](#uma-falha-para-todo-protocolo).** Um `Failure` carrega o texto que quem chamou pode ler, o código, os erros por campo e os segundos de espera. Falhas do servidor recebem um texto genérico e nenhum código; a exceção original continua disponível para os logs. Onde a família permite, a exceção fornece o próprio texto público com `ClientSafe`.
+- **[Códigos de erro como enums](#declare-seus-códigos).** Um enum com valores inteiros por componente, com um prefixo e um bloco de códigos. Uma única construção em um teste confere o prefixo e todos os casos.
+- **[Registro de blocos](CODE-BLOCKS.md).** O bloco de cada componente KaririCode, distribuído com o pacote em um formato de tabela estável que um teste pode ler, com um bloco reservado para exemplos.
+- **[Mensagens seguras para log](#mensagens-seguras).** Toda mensagem começa com o seu código, `[IV_7250]`. Caracteres de controle, separadores de linha e controles bidirecionais são escapados, e UTF-8 inválido é substituído.
+- **[Trait para uma hierarquia existente](#um-tipo-de-captura-para-o-componente-inteiro).** `CarriesErrorCode` dá as mesmas regras de código e mensagem a uma classe que precisa manter a própria classe pai.
 
 ## Requisitos
 
@@ -58,16 +74,12 @@ Depende só do PHP 8.4 e do `kariricode/contract`, então qualquer componente po
 composer require kariricode/exception:^3.0
 ```
 
-Este branch prepara a versão 3.0.0. Use a restrição de instalação acima
-após a publicação da release assinada; para avaliar o candidato, instale
-as dependências fixadas no branch clonado.
-
 ## Uso
 
 ### Início rápido
 
-Na raiz do projeto Composer, salve este programa completo como quickstart.php
-e execute php quickstart.php. Ele declara um código, lança uma exceção de código
+Na raiz do projeto Composer, salve este programa completo como `quickstart.php`
+e execute `php quickstart.php`. Ele declara um código, lança uma exceção de código
 fixo e captura a família do contrato.
 
 ```php
@@ -122,7 +134,7 @@ try {
 }
 ```
 
-A saída é [IV_7200] An invoice amount cannot be negative. O exemplo usa o
+A saída é `[IV_7200] An invoice amount cannot be negative.` O exemplo usa o
 bloco reservado para documentação; em produção use o bloco registrado do
 seu componente.
 
@@ -264,11 +276,11 @@ $response = respond(static fn (): array => throw InvoiceNotFoundException::forNu
 assert($response['status'] === 404);
 ```
 
-A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.3.3 §23.6).
+A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.11.0 §23.6).
 
 ### Uma falha para todo protocolo
 
-`Failure::of()` entrega à borda tudo o que ela codifica, seja qual for o protocolo ([ADR-005](docs/adr/ADR-005-failure-classification.md), [ADR-001 da Specification](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)): a `Category`, o texto que quem chamou pode ler, o código do componente, os erros por campo e a espera antes de repetir. O pacote HTTP transforma isso em problem details, o pacote gRPC em status, o console em código de saída.
+`Failure::of()` entrega à borda tudo o que ela codifica, seja qual for o protocolo ([ADR-005](docs/adr/ADR-005-failure-classification.md), [ADR-001 da Specification](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)): a `Category`, o texto que quem chamou pode ler, o código do componente, os erros por campo e a espera antes de repetir. Uma borda HTTP transforma isso em problem details, uma borda gRPC em status, um console em código de saída.
 
 ```php
 use KaririCode\Exception\Category;
@@ -288,7 +300,7 @@ assert($down->code === null);
 ```
 
 - Uma falha do servidor (`Runtime`, `DeadlineExceeded`, `Configuration`, `ContainerFailure` ou um Throwable sem família) nunca mostra a mensagem nem o código; a causa fica em `$failure->cause`, para os logs.
-- Uma exceção que implementa `Contract\Exception\ClientSafe` mostra o `clientMessage()` no lugar do texto genérico, menos em `Runtime` e nas falhas do servidor.
+- Uma exceção que implementa `Contract\Exception\ClientSafe` mostra o `clientMessage()` no lugar do texto genérico, menos no próprio `Runtime`, em `Configuration`, em `ContainerFailure` e em um Throwable sem família.
 - `Failure::invalid($validationResult)` lista todos os erros por campo; `Failure::rateLimited($decision)` guarda a espera de uma decisão que negou a chamada.
 - Um Throwable com duas famílias falha fechado, e a exceção de um container PSR-11 é `ContainerFailure` mesmo quando também é `NotFound`.
 
@@ -432,11 +444,11 @@ As sete exceções estendem `ConfigurationException`: uma tabela de códigos que
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.8.1, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade da versão 3.0.0 é o [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); os registros de versões anteriores ficam em [docs/quality](docs/quality). A engenharia atual segue a [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b) assinada. A adoção do DevKit correspondente não eleva a declaração verificada de 4.8.1; o registro de qualidade distingue as verificações medidas da publicação final.
+Esta revisão declara a KaririCode Specification 4.11.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, nível 1 |
 | OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
 | Códigos de erro | EX 1500–1599 |
@@ -453,7 +465,7 @@ Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPG
 
 O pacote não mantém ferramentas de QA no `require-dev`. O [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) instala as ferramentas fixadas no `devkit.php` em `.kcode/` (ignorado pelo git) e roda as configs deste repositório (`'root_configs' => true`).
 
-Instale a [release admitida DevKit 1.14.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), seguindo o [procedimento de verificação destinado ao consumidor](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Utilize a tag assinada, o commit de origem, o digest do PHAR e o digest do atestado fixados no [CI](.github/workflows/ci.yml); a verificação da assinatura e do atestado de build é obrigatória antes da instalação. O [instalador](tools/ci/install-admitted-devkit.sh) do CI realiza essas verificações com um verificador independente fixado.
+O `kcode` é a release que o [`.github/workflows/ci.yml`](.github/workflows/ci.yml) fixa por versão e SHA-256 (`KCODE_VERSION` e `KCODE_SHA256`). Baixe o `kcode.phar` dessa [release](https://github.com/KaririCode-PHP/devkit/releases), confira o SHA-256 com o valor fixado e coloque-o no `PATH` como `kcode`, uma vez só. O [`tools/ci/install-admitted-devkit.sh`](tools/ci/install-admitted-devkit.sh), que o CI executa, também verifica a tag assinada e o atestado de build.
 
 Na raiz do repositório:
 
@@ -461,7 +473,7 @@ Na raiz do repositório:
 composer install            # só o kariricode/contract
 kcode init                  # instala o toolchain fixado em .kcode/
 composer check              # estilo, PHPStan max, Psalm 1, complexidade, as duas suítes, mutação
-kcode spec:check            # verifica a Specification 4.10.1 embutida; declaração verificada permanece 4.8.1
+kcode spec:check            # a configuração que a KaririCode Specification pede
 kcode docs:examples:run     # todos os exemplos PHP dos READMEs, de docs/ e dos docblocks
 composer security           # auditoria do runtime e do toolchain, busca de segredos
 composer sbom               # SBOM CycloneDX 1.5
@@ -471,7 +483,7 @@ Os exemplos rodam depois do [`tests/Documentation/prelude.php`](tests/Documentat
 
 ## Documentação
 
-O [docs/README.md](docs/README.md) indexa a especificação, as quatro ADRs e os registros de qualidade. O [CODE-BLOCKS.md](CODE-BLOCKS.md) é o registro de blocos de códigos de erro do ecossistema.
+O [docs/README.md](docs/README.md) indexa a especificação, as seis ADRs e os registros de qualidade. O [CODE-BLOCKS.md](CODE-BLOCKS.md) é o registro de blocos de códigos de erro do ecossistema.
 
 ## Segurança
 
