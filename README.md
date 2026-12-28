@@ -10,13 +10,16 @@
 
 Base classes for the exception families of kariricode/contract, with registered error codes and log-safe messages.
 
-**Optional base classes for the exception families of kariricode/contract: one abstract base per family, error codes as enums inside registered blocks, and messages that are safe to log.**
+Every component ends up writing the same exception code: which SPL class to extend, how to number the errors, how to keep a hostile value from forging a log line, and what the caller may read. This package does that part once. With it you can give an invoicing or payment component its own numbered exceptions, let an HTTP, gRPC or console edge answer any failure from one classification, return every field error of a rejected form, and fail a test when an error code leaves its range.
+
+It works in any PHP 8.4 project, with or without the KaririCode Framework, and needs no running service; its only dependency is the interface package [kariricode/contract](https://github.com/KaririCode-PHP/contract).
 
 [Português](README.pt-br.md)
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -36,19 +39,29 @@ Base classes for the exception families of kariricode/contract, with registered 
 
 ## Overview
 
-KaririCode Spec V4.3.3 §8.4 asks every component to throw its own exceptions, each implementing one of the six families of `kariricode/contract`, with a numeric code from a block the component owns. Components did that by hand, each differently: which SPL class to extend, how to tag the message with the code, how to keep a rejected value out of it, how to check that codes stay inside the block. And nobody kept the blocks apart: seven pairs of components claimed the same codes.
+A failure has a family, which says what it means (invalid input, not found, a dependency that is down), and a code, which says exactly which rule broke. Your component writes one small final class per failure on the base of its family. The edge of the application reads the family and never needs to know the component.
 
-This package does the repeated part once:
+| You want to | Use | See |
+|---|---|---|
+| Throw coded exceptions from a domain or a library | a family base and an `ErrorCode` enum | [One final class per failure](#one-final-class-per-failure) |
+| Answer any `Throwable` in an API, a worker or a command without leaking internals | `Failure::of()` | [One failure for every protocol](#one-failure-for-every-protocol) |
+| Return all the field errors of a rejected form | `Failure::invalid()` | [One failure for every protocol](#one-failure-for-every-protocol) |
+| Tell a throttled caller how long to wait | `Failure::rateLimited()` | [One failure for every protocol](#one-failure-for-every-protocol) |
+| Put a name that came from outside in a message | `self::quote()` | [Safe messages](#safe-messages) |
+| Stop two components from using the same code | `ErrorCodeTable` and the registry | [Check the table in your conformance suite](#check-the-table-in-your-conformance-suite) |
+| Catch everything one component throws | a marker interface, or the trait on your own root class | [A component-wide catch type](#a-component-wide-catch-type) |
 
-| Piece | What you get |
-|---|---|
-| Family bases | `ValidationException`, `NotFoundException`, `ConfigurationException`, `ProtocolException`, `ContainerException`, `RuntimeException`, and since 2.1.0 `UnauthenticatedException`, `PermissionDeniedException`, `ConflictException`, `ResourceExhaustedException`, `DeadlineExceededException`: each extends the SPL class the contract suggests and implements that family alone |
-| Classification | `Category` and `Failure` (2.1.0): what a failure means at any protocol edge, the text a caller may read, the code, the field errors and the delay, one classification for HTTP, gRPC, GraphQL, the console and the queue |
-| Codes | an int-backed enum per component (`ErrorCode`); PHP rejects duplicate values, and `ErrorCodeTable` checks prefix and block in your conformance test |
-| Messages | `[IV_7250] The ledger store is unreachable.`, with control characters, line separators and bidirectional controls escaped and invalid UTF-8 replaced, so no value can forge a log line |
-| Registry | [`CODE-BLOCKS.md`](CODE-BLOCKS.md): every component's block, checked in CI, shipped with the package |
+The boundaries: the protocol package or the application turns a `Failure` into a response and writes the log; in KaririCode, rest-api, graphql, grpc, websocket, sse, console and queue read this classification. Catching what no edge caught is the work of [kariricode/error-handling](https://github.com/KaririCode-PHP/error-handling). The bases are optional: your own classes may implement the interfaces of `kariricode/contract` directly, and `Failure` classifies them the same way.
 
-It depends on PHP 8.4 and `kariricode/contract` only, so any component can use it without creating a cycle. Using it is optional: implementing the contract families on your own classes stays conformant.
+## Features
+
+- **[Eleven family bases](#catch-by-family-at-the-edge).** Validation, protocol, not found, unauthenticated, permission denied, conflict, resource exhausted, deadline exceeded, runtime, configuration and container failure. Each extends a fitting SPL exception, so a `catch` of the SPL type still works. A conflict, an exhausted quota and a deadline are also runtime failures.
+- **[One classification](#one-failure-for-every-protocol).** Twelve categories: one per family, and `Internal` for a `Throwable` without one. `Category` also says whether the caller can act on the failure. When a `Throwable` mixes a fault of the server with one of the caller, the fault of the server wins.
+- **[Text for the caller, cause for the logs](#one-failure-for-every-protocol).** A `Failure` carries the text a caller may read, the code, the field errors and the seconds to wait. Faults of the server get a generic text and no code; the original exception stays available for the logs. Where the family allows it, an exception supplies its own public text through `ClientSafe`.
+- **[Error codes as enums](#declare-your-codes).** One int-backed enum per component, with a prefix and a block of codes. One construction in a test checks the prefix and every case.
+- **[Registry of blocks](CODE-BLOCKS.md).** The block of every KaririCode component, shipped with the package in a stable table format that a test can read, with a block reserved for examples.
+- **[Log-safe messages](#safe-messages).** Every message opens with its code, `[IV_7250]`. Control characters, line separators and bidirectional controls are escaped, and invalid UTF-8 is replaced.
+- **[Trait for an existing hierarchy](#a-component-wide-catch-type).** `CarriesErrorCode` gives the same code and message rules to a class that must keep its own parent.
 
 ## Requirements
 
@@ -61,16 +74,12 @@ It depends on PHP 8.4 and `kariricode/contract` only, so any component can use i
 composer require kariricode/exception:^3.0
 ```
 
-This branch prepares version 3.0.0. Use the installation constraint above
-after the signed release is published; to evaluate the candidate, install
-the locked dependencies in the checked-out branch.
-
 ## Usage
 
 ### Quickstart
 
 From your Composer project root, save the following complete program as
-quickstart.php and run php quickstart.php. It declares a component error code,
+`quickstart.php` and run `php quickstart.php`. It declares a component error code,
 throws a fixed-code exception, and handles it by its contract family.
 
 ```php
@@ -125,9 +134,9 @@ try {
 }
 ```
 
-The program prints [IV_7200] An invoice amount cannot be negative. The
-example uses the reserved documentation block, not a new registry claim.
-Use your own registered component block in production.
+The program prints `[IV_7200] An invoice amount cannot be negative.` The
+example uses the block reserved for documentation; use your own block in
+production.
 
 ### Declare your codes
 
@@ -272,7 +281,7 @@ The message goes to the logs with a correlation ID; users get a generic text (Sp
 
 ### One failure for every protocol
 
-`Failure::of()` gives an edge everything it encodes, whatever its protocol ([ADR-005](docs/adr/ADR-005-failure-classification.md), [Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)): the `Category`, the text a caller may read, the component's code, the field errors and the delay before a retry. The HTTP package turns it into problem details, the gRPC package into a status, the console into an exit code.
+`Failure::of()` gives an edge everything it encodes, whatever its protocol ([ADR-005](docs/adr/ADR-005-failure-classification.md), [Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)): the `Category`, the text a caller may read, the component's code, the field errors and the delay before a retry. An HTTP edge turns it into problem details, a gRPC edge into a status, a console into an exit code.
 
 ```php
 use KaririCode\Exception\Category;
@@ -292,7 +301,7 @@ assert($down->code === null);
 ```
 
 - A fault of the server (`Runtime`, `DeadlineExceeded`, `Configuration`, `ContainerFailure`, or a Throwable without a family) never shows its message or its code; the cause stays in `$failure->cause` for the logs.
-- An exception that implements `Contract\Exception\ClientSafe` shows its `clientMessage()` instead of the generic text, except for `Runtime` itself and the faults of the server.
+- An exception that implements `Contract\Exception\ClientSafe` shows its `clientMessage()` instead of the generic text, except for `Runtime` itself, `Configuration`, `ContainerFailure` and a Throwable without a family.
 - `Failure::invalid($validationResult)` lists every field error; `Failure::rateLimited($decision)` keeps the delay of a denied decision.
 - A Throwable with two families fails closed, and an exception of a PSR-11 container is `ContainerFailure` even when it is also `NotFound`.
 
@@ -438,7 +447,7 @@ Build these seven exceptions through their named constructors: each has one fixe
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The 3.0.0 quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). Current engineering follows the signed [KaririCode Specification 4.10.3](https://github.com/KaririCode-PHP/specification/tree/f59288c5ddefe818ded1db41fed4fe1a9058468b). Adoption of its DevKit toolchain does not raise the previously verified 4.8.1 declaration; the quality record distinguishes measured gates from final release publication.
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -459,7 +468,7 @@ For the 2.x to 3.0 migration and exact catch/factory mapping, see [UPGRADE.md](U
 
 The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install the admitted [DevKit 1.14.0 release](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (PHP 8.4+), following its [consumer verification procedure](https://github.com/KaririCode-PHP/devkit/blob/8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6/docs/RELEASES.md#consumer-verification). Use the exact signed tag, source commit, PHAR digest and attestation bundle digest pinned in [CI](.github/workflows/ci.yml); verification of the tag signature and build attestation is required before installation. The CI [installer](tools/ci/install-admitted-devkit.sh) performs these checks with a pinned independent verifier.
+`kcode` is the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`). Download `kcode.phar` from that [release](https://github.com/KaririCode-PHP/devkit/releases), check its SHA-256 against the pinned one and put it on your `PATH` as `kcode`, once. [`tools/ci/install-admitted-devkit.sh`](tools/ci/install-admitted-devkit.sh), which CI runs, also verifies the signed tag and the build attestation.
 
 From the repository root:
 
@@ -467,7 +476,7 @@ From the repository root:
 composer install            # kariricode/contract only
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, complexity, both suites, mutation
-kcode spec:check            # check against embedded Specification 4.10.1; retained verification declaration is 4.8.1
+kcode spec:check            # the configuration the KaririCode Specification asks for
 kcode docs:examples:run     # every PHP example of the READMEs, docs/ and the docblocks
 composer security           # audit of the runtime and the toolchain, secret scan
 composer sbom               # CycloneDX 1.5 SBOM
