@@ -461,6 +461,8 @@ Todo tipo público é `@api`: dentro de uma linha major, uma release não remove
 
 A linha 2.x deixou de ser mantida; as tags existentes permanecem disponíveis para reprodutibilidade. Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
 
+A 3.1.0 também aceita o kariricode/contract 3.0, então o Composer pode instalar essa versão num projeto que não pede nenhuma. Se o seu código usa as interfaces do kariricode/contract, exija no seu `composer.json` a versão major de que ele precisa; [Upgrade to Contract 3.0](https://github.com/KaririCode-PHP/contract/blob/v2.18.0/README.md#upgrade-to-contract-30) tem os passos.
+
 ## Desenvolvimento
 
 O pacote não mantém ferramentas de QA no `require-dev`. O [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) instala as ferramentas fixadas no `devkit.php` em `.kcode/` (ignorado pelo git) e roda as configs deste repositório (`'root_configs' => true`).

@@ -5,7 +5,6 @@
 The 2.x line is no longer maintained as of 2026-12-28. Existing releases
 remain available; migrate consumers to the current 3.x release.
 
-
 3.0 implements the concrete-exception shape already approved in
 [ADR-006](docs/adr/ADR-006-the-shape-of-a-failure-class.md). All seven codes
 retain their numeric values, meaning, messages, and Configuration family.
@@ -49,8 +48,10 @@ Nothing forces the move: `"kariricode/exception": "^1.2"` keeps working.
 
 ## Steps
 
-1. Require `kariricode/exception` `^2.0` and `kariricode/contract` `^2.11`
-   (PHP 8.4).
+1. Require `kariricode/exception` `^3.0` and `kariricode/contract`
+   `^2.14.1 || ^3.0` (PHP 8.4). The 2.x line of this package is no longer
+   maintained, and these steps lead to 3.0 as well: it has the same family
+   bases.
 2. Claim a block for your component in [CODE-BLOCKS.md](CODE-BLOCKS.md) and
    declare an int-backed enum implementing `ErrorCode`.
 3. For each 1.x class you threw, write one final class in your component
