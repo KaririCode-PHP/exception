@@ -73,8 +73,20 @@ PHP 8.4.27, in a container without network (PHPUnit with `--path-coverage`).
 
 ## Not automated
 
-Open until an independent reviewer decides:
+An independent reviewer decided these gates on 2026-12-30, on revision
+`87c1177218d035354020782568e5599b24340aa1`. The reviewer is an AI agent (Claude) that wrote
+none of the changes. It refused G2 on that revision, because step 1 of the guide from 1.x still asked
+for 2.x, and accepted it with the text that it wrote for the correction. That text is in this release.
 
-- G2, the content: C1–C5 of §17.1, the README rules of §17.2, and whether each document serves its kind (§17.6);
-- G3: a manual review for P0 issues;
-- G4: the declared levels have evidence.
+| Gate | Decision | What it rests on |
+|---|---|---|
+| G2, the content: C1–C5 of §17.1, the README rules of §17.2, and whether each document serves its kind (§17.6) | Accepted with the reviewer's text | The reviewer compared the changed statements with the code, `composer.json`, Packagist and Composer's own resolution, and opened each new link. |
+| G3: a manual review for P0 issues | Accepted, no P0 | `src/` is the one of 3.0.1. By Reflection, the Contract types that it uses are the same in 2.14.1, 2.16.0, 2.18.0 and 3.0.0. The reviewer ran the 417 tests, PHPStan, Psalm, style and complexity with 2.16.0, 2.18.0 and 3.0.0, and all pass. |
+| G4: the declared levels have evidence | Accepted | ARFA 1.3 level 1 and ASVS 5.0 level 1 agree in `composer.json`, README, SPEC-001 and SECURITY.md. The 14 tests that SECURITY.md names exist and are part of the suite that passes. |
+
+The decision covers the commits after that revision as well: they add the reviewer's corrections of UPGRADE.md
+and of both READMEs, in its own words, and this decision, and change nothing else.
+
+The reviewer measured the coverage again and tested the eleven libraries itself, with the results stated above. It read
+the mutation result in the CI run and did not repeat it, ran nothing on PHP 8.5, and did not run the 96 tests of
+idempotency that need a database or Redis.
