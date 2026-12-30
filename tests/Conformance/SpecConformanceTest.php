@@ -469,7 +469,7 @@ final class SpecConformanceTest extends TestCase
         /** @var array{require: array<string, string>} $composer */
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.14.1'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
+        self::assertSame(['php' => '^8.4', 'kariricode/contract' => '^2.14.1 || ^3.0'], $composer['require'], 'Spec V4.3.3 §31: coupling through kariricode/contract only');
     }
 
     #[Test]
@@ -482,7 +482,7 @@ final class SpecConformanceTest extends TestCase
         self::assertArrayNotHasKey('arfa', $extra, 'errata E-044: nothing reads a declaration beside extra.kariricode');
         self::assertArrayNotHasKey('asvs', $extra, 'errata E-044');
         self::assertSame([
-            'spec' => '4.11.0',
+            'spec' => '4.12.0',
             'arfa' => ['version' => '1.3', 'level' => 1],
             'asvs' => ['version' => '5.0', 'level' => 1],
             'error-code-range' => 'EX 1500–1599',

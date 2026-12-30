@@ -1,8 +1,8 @@
 # SPEC-001: kariricode/exception 3.0
 
-- **Version:** 3.0.1
-- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0); 2026-12-27 (3.0.0)
-- **Conformance declaration:** KaririCode Specification 4.11.0, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1.
+- **Version:** 3.1.0
+- **Date:** 2026-11-27 (2.0.0); 2026-12-12 (2.1.0); 2026-12-27 (3.0.0); 2026-12-30 (3.1.0)
+- **Conformance declaration:** KaririCode Specification 4.12.0, ARFA 1.3 level 1, OWASP ASVS 5.0 level 1.
 - **Decisions:** ADR-001 (family bases), ADR-002 (code-block registry), ADR-003 (toolchain), ADR-005 (failure classification), ADR-006 (one class per code)
 
 ## 1. Purpose and position
@@ -12,8 +12,8 @@ Optional base classes for the exception families of kariricode/contract
 that every protocol edge encodes (KaririCode Specification ADR-001). A component that uses them gets the
 SPL parent of each family, a `[PREFIX_code]` message tag, text that is safe
 to log, and a check of its code table. The package depends on PHP `^8.4`
-and kariricode/contract `^2.14.1`, nothing else, so it can never be part of a
-dependency cycle (§31).
+and kariricode/contract `^2.14.1 || ^3.0`, nothing else, so it can never be part
+of a dependency cycle (§31). It uses no type that Contract 3.0 removes or renames.
 
 ```text
  kariricode/contract   Exception\ExceptionInterface + 8 families, 3 subfamilies of Runtime, ClientSafe
@@ -208,4 +208,4 @@ major.
 
 `tests/Unit` covers every type;
 `tests/Conformance` enforces §29.2 over `src/` and checks the registry;
-`docs/quality/QD-V4110-COMPLIANCE.md` records the gate results.
+`docs/quality/QD-V4120-COMPLIANCE.md` records the gate results.

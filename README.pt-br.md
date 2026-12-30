@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformidade)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
+[![Spec](https://img.shields.io/badge/Spec-4.12.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.12.0)
 
 Classes-base para as famílias de exceção do kariricode/contract, com códigos registrados e mensagens seguras para log.
 
@@ -66,7 +66,7 @@ Os limites de responsabilidade: o pacote do protocolo ou a aplicação transform
 ## Requisitos
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1 || ^3.0
 
 ## Instalação
 
@@ -276,7 +276,7 @@ $response = respond(static fn (): array => throw InvoiceNotFoundException::forNu
 assert($response['status'] === 404);
 ```
 
-A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.11.0 §23.6).
+A mensagem vai para os logs com um ID de correlação; o usuário recebe um texto genérico (Spec V4.12.0 §23.6).
 
 ### Uma falha para todo protocolo
 
@@ -444,11 +444,11 @@ As sete exceções estendem `ConfigurationException`: uma tabela de códigos que
 
 ## Conformidade
 
-Esta revisão declara a KaririCode Specification 4.11.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+Esta revisão declara a KaririCode Specification 4.12.0, a ARFA 1.3 nível 1 e a ASVS 5.0 nível 1 (`composer.json`, `extra.kariricode`). O registro de qualidade é o [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 | Padrão | Declarado no `composer.json` |
 |---|---|
-| KaririCode Specification | 4.11.0 |
+| KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, nível 1 |
 | OWASP ASVS | 5.0, nível 1 ([mapa de requisitos](SECURITY.md#asvs-50)) |
 | Códigos de erro | EX 1500–1599 |
@@ -460,6 +460,8 @@ Todo tipo público é `@api`: dentro de uma linha major, uma release não remove
 ## Atualização
 
 A linha 2.x deixou de ser mantida; as tags existentes permanecem disponíveis para reprodutibilidade. Para a migração de 2.x para 3.0 e o mapa de classes, consulte [UPGRADE.md](UPGRADE.md#upgrading-from-2x-to-30). A 2.0.0 substitui toda a API da 1.x (25 classes de domínio, `AbstractException`, `getContext()`); veja o [UPGRADE.md](UPGRADE.md). A 1.x continua instalável com `^1.2`.
+
+A 3.1.0 também aceita o kariricode/contract 3.0, então o Composer pode instalar essa versão num projeto que não pede nenhuma. Se o seu código usa as interfaces do kariricode/contract, exija no seu `composer.json` a versão major de que ele precisa; [Upgrade to Contract 3.0](https://github.com/KaririCode-PHP/contract/blob/v2.18.0/README.md#upgrade-to-contract-30) tem os passos.
 
 ## Desenvolvimento
 
