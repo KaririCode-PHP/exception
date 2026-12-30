@@ -11,6 +11,12 @@ set -euo pipefail
 : "${KCODE_BUNDLE_SHA256:?pin the attestation bundle digest}"
 : "${RUNNER_TEMP:?a GitHub-hosted runner is required}"
 : "${GITHUB_PATH:?the runner PATH output file is required}"
+: "${KCODE_API_TOKEN:?pass the workflow token for the api.github.com calls}"
+
+# Keep the token in this shell only: no child process inherits it, neither the
+# verifier nor the PHAR.
+api_token="$KCODE_API_TOKEN"
+unset KCODE_API_TOKEN
 
 [[ "$KCODE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 [[ "$GH_CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -28,8 +34,16 @@ directory="$(mktemp -d "$RUNNER_TEMP/kcode-admission.XXXXXX")"
 trap 'rm -rf "$directory"' EXIT
 
 fetch() {
+    local url="$1" output="$2"
+    shift 2
     curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 \
-        --max-time 30 -fsSLo "$2" "$1"
+        --max-time 30 "$@" -fsSLo "$output" "$url"
+}
+
+# Without a token, api.github.com limits requests by IP address, which hosted
+# runners share. The header goes through stdin to stay out of the process list.
+fetch_api() {
+    printf 'Authorization: Bearer %s\n' "$api_token" | fetch "$api/$1" "$2" --header @-
 }
 
 # Bootstrap the independent verifier from the versioned official GitHub CLI
@@ -45,11 +59,11 @@ verifier="$directory/$cli/bin/gh"
 "$verifier" --version | grep -F "gh version $GH_CLI_VERSION " >/dev/null
 
 api="https://api.github.com/repos/$repository"
-fetch "$api/git/ref/tags/$tag" "$directory/tag-ref.json"
+fetch_api "git/ref/tags/$tag" "$directory/tag-ref.json"
 jq -e --arg sha "$KCODE_TAG_OBJECT" --arg ref "refs/tags/$tag" \
     '.ref == $ref and .object.type == "tag" and .object.sha == $sha' \
     "$directory/tag-ref.json" >/dev/null
-fetch "$api/git/tags/$KCODE_TAG_OBJECT" "$directory/tag.json"
+fetch_api "git/tags/$KCODE_TAG_OBJECT" "$directory/tag.json"
 jq -e --arg sha "$KCODE_SOURCE_COMMIT" \
     '.object.type == "commit" and .object.sha == $sha and .verification.verified == true and .verification.reason == "valid"' \
     "$directory/tag.json" >/dev/null
