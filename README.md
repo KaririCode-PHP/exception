@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
+[![Spec](https://img.shields.io/badge/Spec-4.12.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.12.0)
 
 Base classes for the exception families of kariricode/contract, with registered error codes and log-safe messages.
 
@@ -66,7 +66,7 @@ The boundaries: the protocol package or the application turns a `Failure` into a
 ## Requirements
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14.1 || ^3.0
 
 ## Installation
 
@@ -277,7 +277,7 @@ $response = respond(static fn (): array => throw InvoiceNotFoundException::forNu
 assert($response['status'] === 404);
 ```
 
-The message goes to the logs with a correlation ID; users get a generic text (Spec V4.11.0 §23.6).
+The message goes to the logs with a correlation ID; users get a generic text (Spec V4.12.0 §23.6).
 
 ### One failure for every protocol
 
@@ -447,11 +447,11 @@ Build these seven exceptions through their named constructors: each has one fixe
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.11.0 |
+| KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 ([requirement map](SECURITY.md#asvs-50)) |
 | Error codes | EX 1500–1599 |
